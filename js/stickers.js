@@ -1,0 +1,55 @@
+// Our WhatsApp stickers, slapped onto the screen as a reaction to something she just did (a tap, an answer).
+// Hers come up most often (the flork OK, the loading kitten, the sad hamster), plus a few of mine like the boy in the hood.
+// Never often: at most one every COOLDOWN seconds and MAX in the whole story. Drawn as crisp pixel art so they stay sharp when big.
+
+import { audio } from './audio.js';
+import { fx } from './fx.js';
+
+const FILES = { ok: 'ok', cat: 'cat', hamster: 'hamster', hug: 'hug', pingu: 'pingu', dog: 'dog', kid: 'kid', cam: 'cam' };
+const WEIGHT = { ok: 3, cat: 3, hamster: 3, kid: 2, hug: 1.5, pingu: 1.5, dog: 1, cam: 1 };
+const COOLDOWN = 45, MAX = 7;
+let lastAt = -1e9, shown = 0;
+const cache = {};
+let last = '';
+let side = Math.random() < 0.5 ? -1 : 1;
+
+/** Start loading the pictures so they pop up without a delay. */
+export function preloadStickers() {
+  Object.values(FILES).forEach((f) => { if (!cache[f]) { const i = new Image(); i.src = `assets/stickers/${f}.png`; cache[f] = i; } });
+}
+
+/**
+ * Show one of `kinds` (weighted, never the same one twice in a row) with probability `chance`.
+ * Placed in the upper part of the screen, alternating left and right.
+ */
+export function sticker(kinds, { chance = 1, delay = 0, size = 0.8, hold = 950, force = false } = {}) {
+  const now = performance.now() / 1000;
+  if (!force && (shown >= MAX || now - lastAt < COOLDOWN || Math.random() > chance)) return;
+  lastAt = now; shown++;
+  const pool = kinds.filter((k) => k !== last && FILES[k]);
+  const list = pool.length ? pool : kinds;
+  let r = Math.random() * list.reduce((s, k) => s + (WEIGHT[k] || 1), 0), pick = list[0];
+  for (const k of list) { r -= WEIGHT[k] || 1; if (r <= 0) { pick = k; break; } }
+  last = pick;
+  setTimeout(() => {
+    const world = document.getElementById('world');
+    if (!world) return;
+    const el = document.createElement('img');
+    el.className = 'sticker';
+    el.alt = '';
+    el.src = `assets/stickers/${FILES[pick]}.png`;
+    // stamped onto the middle of the screen: big, hard and quick
+    const img = cache[FILES[pick]], ar = img && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+    const W = world.clientWidth, H = world.clientHeight, w = Math.round(Math.min(W * size, H * 0.55 * ar)); // tall ones by height
+    side = -side;
+    el.style.width = `${w}px`;
+    el.style.left = `${Math.round((W - w) / 2 + side * W * (0.02 + Math.random() * 0.04))}px`;
+    el.style.top = `${Math.round(H * (0.4 + (Math.random() - 0.5) * 0.08))}px`;
+    el.style.setProperty('--rot', `${Math.round(side * (4 + Math.random() * 9))}deg`);
+    el.style.setProperty('--hold', `${hold}ms`);
+    world.appendChild(el);
+    audio.sfx('whoosh');
+    setTimeout(() => { audio.sfx('thud', { pitch: 0.75 }); audio.sfx('stomp'); fx.shake(11, 0.22); }, 130);
+    setTimeout(() => el.remove(), hold + 600);
+  }, delay);
+}

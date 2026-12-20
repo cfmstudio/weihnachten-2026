@@ -1,0 +1,438 @@
+{
+  "_readme": [
+    "Everything Sophie sees comes from this file. Edit it, save, reload. No code changes needed.",
+    "Empty text \"\" = copy missing: the site shows the key on screen, e.g. [HEY_1].",
+    "Lines per screen play one per tap: add HEY_4, OTT_2, APART_3 ... to add lines. Remove a key to remove a line.",
+    "Use \\n inside a text for a line break. Emojis are fine.",
+    "Gifts, cities and quiz show as GIFT_1_ASK, CITY_2_ASK, QUIZ_3_OPTION_2 ... while empty.",
+    "Dates are written DD.MM.YYYY. Audio volumes go from 0 to 1."
+  ],
+  "copy": {
+    "SOUND_ON": "Sound ON :)",
+    "BTN_START": "Let's go",
+    "HEY_1": "Hey",
+    "HEY_2": "Na",
+    "HEY_3": "SOPHIE",
+    "XMAS_SMALL": "Merry Christmas...",
+    "NOT_ENOUGH": "Ok nicht genug...",
+    "OTT_1": "MERRY CHRISTMAS!!!",
+    "APART_1": "Schade dass wir heute nicht zusammen sein können :((",
+    "APART_2": "Ich hoffe du hast eine wunderschöne Zeit mit deiner Family :)))",
+    "AI_1": "Zum Glück konnte ich mir Hilfe von AI holen, um dein Geschenk trotzdem zu dir zu bringen.",
+    "AI_2": "Leider ist AI - wie du weißt - nicht immer perfekt... du musst also auch selbst ein bisschen helfen.",
+    "SANTA_INTRO_1": "SOPHIE! Ich habe ein Geschenk für dich. Ich weiß nur nicht mehr welches...",
+    "SANTA_INTRO_2": "Mal sehen, ob wir es finden können.",
+    "GAME_INTRO_1": "Bei den ganzen Geschenken verliert man schnell den Überblick...",
+    "GAME_INTRO_2": "Ich bin mir sicher, dein Geschenk ist hier irgendwo, aber du musst mir sagen, wenn ich das falsche auswählen will, du kannst Chris sicher besser einschätzen als ich.",
+    "BTN_YES": "Ja",
+    "BTN_NO": "Nein",
+    "TIRED_1": "Hmm... irgendwie war das alles nichts. Was machen wir denn jetzt?",
+    "DRIVE_STOP": "Stop! Nicht ohne Führerschein 😤",
+    "BONUS_INTRO": "",
+    "TRIP_IDEA_1": "Moment... was, wenn das perfekte Geschenk gar kein Gegenstand ist? Dieser ganze Konsum stößt ja auch viel zu viel Co2 aus...",
+    "TRIP_IDEA_2": "Aber wie wäre es mit einer Reise? Du fliegst ja sowieso so selten, natürlich muss es das sein! Da hätte ich mal früher drauf kommen sollen. Aber wohin?",
+    "MAP_CPH": "HOME 🇩🇰☕️🧘‍♀️",
+    "MAP_PARIS": "PARIS 👩‍❤️‍💋‍👨🇫🇷🥖",
+    "MAP_AMS": "AMSTERDAM 🍄🥦🇳🇱",
+    "MAP_MAD": "MADRID 😎👙🪩",
+    "MADRID_ASK": "Hmm... Madrid. Das ist natürlich wärmer als Kopenhagen, aber reicht das wirklich aus?",
+    "MADRID_NO": "Sophie... bist du dir sicher?",
+    "MADRID_1": "MADRID! Sonne, Großstadt, und natürlich ganz viele Cafés und Bars mit Chrom-Tischen. Frohe Weihnachten Sophie!! 🎄💗🥰",
+    "HOTEL_NAME": "Madrid",
+    "HOTEL_1": "Hey, das sieht voll cool aus alles. 🌝",
+    "HOTEL_TITLE_2": "Schöne Boote",
+    "HOTEL_TITLE_3": "Flohmarkt wow!",
+    "HOTEL_TITLE_4": "Ein Tempel",
+    "HOTEL_TITLE_5": "Ein Museum",
+    "HOTEL_TITLE_6": "Schöne Stadt",
+    "HOTEL_TITLE_7": "La Cabra?!",
+    "DATES_1": "Such dir einen Zeitraum aus, der für dich passt, ich buche ein paar Nächte irgendwo dazwischen. 🌙",
+    "CAL_WEEKDAYS": "",
+    "CAL_MONTH_02": "",
+    "CAL_MONTH_03": "",
+    "WEATHER_TEMP": "",
+    "WEATHER_RAIN": "",
+    "BTN_CONFIRM": "LFG!!!",
+    "VOUCHER_TITLE": "",
+    "VOUCHER_BODY": "Madrid 🌟\nfür Sophie 💗\n\nGrauer Himmel, Regen, Kälte -> 🪄 Churros, Sonne, neue Stadt – irgendwann zwischen {DATES}.",
+    "VOUCHER_SHARE_TEXT": "Yo buch mal jetzt schnell aber.",
+    "BTN_SEND": "Mir schicken :)",
+    "VOUCHER_SAVE_HINT": "",
+    "BTN_DOWNLOAD": "",
+    "FINAL_1": "",
+    "FINAL_2": "Ich freue mich auf den Trip mit dir!! Bis bald. 💗",
+    "BTN_REPLAY": ""
+  },
+  "_copy_notes": {
+    "CAL_WEEKDAYS": "7 weekday labels, Monday first, separated by spaces, e.g. the German short names.",
+    "CAL_MONTH_02 / CAL_MONTH_03": "Month headings in the calendar (02 = February, 03 = March).",
+    "MAP_*": "City labels on the flight map. Each one appears when Santa reaches that city.",
+    "VOUCHER_BODY": "Must contain {DATES}. It becomes e.g. 12.02.–21.02.2027.",
+    "VOUCHER_SAVE_HINT / BTN_DOWNLOAD": "Only shown if the share sheet fails: tells her to long-press or download the image."
+  },
+  "gifts": [
+    {
+      "_gift": "Apple charger and cable (product photo)",
+      "image": "assets/items/charger.png",
+      "askLine": "Wer schenkt denn ein neues Ladekabel? Kann das wirklich richtig sein?",
+      "madLine": "Ach, solange noch keine Funken aus dem Kabel fliegen, braucht man kein neues...",
+      "noLine": "Hmm... Irgendwas sagt mir du hättest es gebrauchen können."
+    },
+    {
+      "_gift": "Tiffany necklace (product photo)",
+      "image": "assets/items/gift2.png",
+      "askLine": "Ach, romantisch! Das könnte doch gut zu dir passen, oder?",
+      "madLine": "Nein... so einfach ist es dann auch nicht.",
+      "noLine": "Korrekt! Wäre auch etwas zu leicht gewesen..."
+    },
+    {
+      "_gift": "To-do list: pay taxes (drawn in pixel art by the code)",
+      "image": "assets/items/todo.png",
+      "askLine": "Eine To-Do Liste, die dich daran erinnert, deine Steuern rechtzeitig zu überweisen? Wow, ein 12/10 Geschenk.",
+      "madLine": "Ich dachte das war das perfekte Geschenk... Aber es war wohl doch falsch. Keiner schenkt einem das, was man wirklich braucht :(",
+      "noLine": "Da hast du wohl recht. Wobei, irgendwas sagt mir du hättest es gebrauchen können."
+    }
+  ],
+  "cities": [
+    {
+      "_city": "Paris",
+      "askLine": "Die Stadt der Liebe!!! Das muss es doch sein, oder?",
+      "madLine": "Langweilig! Ich dachte das könntest du dir denken...",
+      "noLine": "Korrekt! So leicht ist es dann auch nicht."
+    },
+    {
+      "_city": "Amsterdam",
+      "askLine": "Fahrräder, Clubs, und Pilze... Klingt perfekt, oder?",
+      "madLine": "Aha, du würdest also für Pilze nach Amsterdam fliegen?",
+      "noLine": "Richtig. Und außerdem, Pilze gibt es auch im Supermarkt."
+    },
+    {
+      "_city": "Copenhagen (back home)",
+      "askLine": "OH, wir sind wieder hier. Vielleicht einfach ein schöner Tag at home?",
+      "madLine": "Nein! Wer will die Kälte hier im Februar aushalten?",
+      "noLine": "Wow, hätte dir das nicht ausgereicht?"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Wo in Berlin lernt man am ehesten sein nächstes Date kennen?",
+      "options": [
+        "Hinge",
+        "RSO",
+        "Kit Kat"
+      ],
+      "rightOption": 2,
+      "retryLine": "You wish...",
+      "rightLine": "Hehe genau!"
+    },
+    {
+      "question": "Wie viel Wasser trinkst du am Tag im Durchschnitt?",
+      "options": [
+        "3-4 Liter",
+        "Eine Flasche",
+        "Was ist Wasser?"
+      ],
+      "rightOption": 3,
+      "retryLine": "Das wäre super!",
+      "rightLine": "Oh je Sophie..."
+    },
+    {
+      "question": "What is the color of the shirts of the awareness team?",
+      "options": [
+        "Lass mich doch rein Mann... was soll das 🥺",
+        "Schwarz",
+        "Grün"
+      ],
+      "rightOption": 1,
+      "retryLine": "You are an embarrassment.",
+      "rightLine": "Not tonight."
+    },
+    {
+      "question": "Wer hat die coolsten Snus auf der Welt?",
+      "options": [
+        "CHRIS!!! ❤️‍🔥🌟🧎🏼‍♀️",
+        "Keiner mag Snus",
+        "Snus sind nicht cool"
+      ],
+      "rightOption": 1,
+      "retryLine": "HALLO.",
+      "rightLine": "Wow Danke!!! 😊"
+    },
+    {
+      "question": "Wo in Berlin gibt es die besten VEGETARISCHEN Burger?",
+      "options": [
+        "Hans im Glück",
+        "Shiso, sie schmecken legit wie echtes Fleisch",
+        "Burgermeister"
+      ],
+      "rightOption": 2,
+      "retryLine": "Langweilig.",
+      "rightLine": "Wow wie machen die das?"
+    },
+    {
+      "question": "Was ist JADED?",
+      "options": [
+        "Desillusioniert",
+        "Sorry my english is not the yellow from the egg",
+        "Verbotenes wort!!!"
+      ],
+      "rightOption": 3,
+      "retryLine": "Langweilig.",
+      "rightLine": "Lol."
+    }
+  ],
+  "_quiz_notes": "3 or 4 options each. rightOption is the number of the right option (1 = first). The next unused question is also the bonus question after the first present (right answer = tandem).",
+  "settings": {
+    "windowStart": "01.02.2027",
+    "windowEnd": "24.03.2027",
+    "blockedDates": [],
+    "windowLength": 10,
+    "nights": 4,
+    "easterSunday": "28.03.2027",
+    "weatherIcon": {
+      "cloudFromRainChance": 0.22,
+      "rainFromRainChance": 0.35
+    },
+    "_weather": "Madrid climate averages (1995–2024) from data/madrid-climate.json. Rebuild with: node tools/build-weather.mjs"
+  },
+  "audio": {
+    "songs": {
+      "intro": "builtin",
+      "party": {
+        "file": "assets/audio/party.mp3",
+        "start": 57
+      },
+      "game": "builtin",
+      "celebrate": {
+        "file": "assets/audio/celebrate.mp3",
+        "start": 70
+      },
+      "jingle": "builtin",
+      "deck": "builtin"
+    },
+    "_songs_note": "intro = flute Silent Night (built in), party = from the explosion until the game, jingle = Jingle Bells chiptune for the street (screens 8-11), deck = Deck the Halls chiptune from Santa's idea through the flight (screens 12-13), celebrate = from the Madrid reveal to the end. \"builtin\" plays the song made in code; a path plays that MP3. A song can also be {\"file\": path, \"start\": seconds} to start (and loop back) at that point.",
+    "crossfadeSeconds": 1.5,
+    "musicVolume": 0.8,
+    "effectsVolume": 0.7,
+    "finalLapSpeed": 1.15,
+    "_finalLap_note": "The game music speeds up by this factor for the last gift and the last leg to Madrid (like a final lap).",
+    "screens": {
+      "1": {
+        "song": null
+      },
+      "2": {
+        "song": "intro",
+        "volume": 0.8
+      },
+      "3": {
+        "song": "intro",
+        "volume": 0.6
+      },
+      "4": {
+        "song": "intro",
+        "volume": 0.6,
+        "recordStop": true
+      },
+      "5": {
+        "song": "party",
+        "volume": 1.0,
+        "restart": true,
+        "fadeIn": 0.05
+      },
+      "6": {
+        "song": "party",
+        "volume": 0.4
+      },
+      "7": {
+        "song": "party",
+        "volume": 0.75
+      },
+      "8": {
+        "song": "jingle",
+        "volume": 0.75,
+        "restart": true,
+        "delay": 1.1
+      },
+      "9": {
+        "song": "jingle",
+        "volume": 0.8,
+        "restart": true
+      },
+      "10": {
+        "song": "jingle",
+        "volume": 0.75
+      },
+      "11": {
+        "song": "jingle",
+        "volume": 0.45
+      },
+      "12": {
+        "song": "deck",
+        "volume": 0.8,
+        "restart": true
+      },
+      "13": {
+        "song": "deck",
+        "volume": 0.75
+      },
+      "14": {
+        "song": "celebrate",
+        "volume": 0.9,
+        "delay": 2.2,
+        "restart": true,
+        "fadeIn": 0.05
+      },
+      "15": {
+        "song": "celebrate",
+        "volume": 0.8
+      },
+      "16": {
+        "song": "celebrate",
+        "volume": 0.7
+      },
+      "17": {
+        "song": "celebrate",
+        "volume": 0.7
+      },
+      "18": {
+        "song": "celebrate",
+        "volume": 0.9
+      }
+    },
+    "_screens_note": "song: intro, party, game, celebrate or null (silence). recordStop: record-scratch stop. restart: start the song from its start point. delay: seconds to wait before the song comes in. fadeIn: seconds to fade in (0.05 = hits at once)."
+  },
+  "hotel": {
+    "_hotel": "Madrid photos, swiped left/right. Titles: HOTEL_NAME over the first, HOTEL_TITLE_2 ... over the others.",
+    "photos": [
+      {
+        "src": "assets/madrid/numa-luna.jpg"
+      },
+      {
+        "src": "assets/madrid/retiro.jpg"
+      },
+      {
+        "src": "assets/madrid/rastro.jpg"
+      },
+      {
+        "src": "assets/madrid/debod.jpg"
+      },
+      {
+        "src": "assets/madrid/reina-sofia.jpg"
+      },
+      {
+        "src": "assets/madrid/bellas-artes.jpg"
+      },
+      {
+        "src": "assets/madrid/la-cabra.jpg"
+      }
+    ]
+  },
+  "voucher": {
+    "width": 1080,
+    "height": 1920,
+    "background": "generated",
+    "backgroundColor": "#13204a",
+    "photo": "",
+    "photoBox": {
+      "x": 140,
+      "y": 1080,
+      "w": 800,
+      "h": 560
+    },
+    "title": {
+      "x": 540,
+      "y": 250,
+      "size": 64,
+      "color": "#f6c13b",
+      "font": "heading",
+      "align": "center",
+      "maxWidth": 920,
+      "lineHeight": 1.55
+    },
+    "body": {
+      "x": 540,
+      "y": 400,
+      "size": 62,
+      "color": "#f8eed6",
+      "font": "body",
+      "align": "center",
+      "maxWidth": 880,
+      "lineHeight": 1.35
+    },
+    "jpegQuality": 0.92,
+    "fileName": "madrid.jpg",
+    "_note": "Positions are in pixels on the 1080 x 1920 image. background: an image path, or \"generated\" for the built-in pixel background. photo is optional. font: heading or body."
+  },
+  "_drafts_note": "Stand-in text by Claude, used only where the real copy is still empty. The strings doc keeps these open. Open the site with ?drafts to outline every draft on screen. Delete a draft once the real line is in.",
+  "drafts": {
+    "CITY_1_MAD": "Non, non, non! Paris ist für jemand anderen reserviert!",
+    "CITY_1_NO": "D'accord... dann fliegen wir weiter!",
+    "CITY_2_ASK": "Grachten, Fahrräder und... Pilze 🍄 Klingt doch entspannt. Ist es Amsterdam?",
+    "CITY_2_MAD": "Zu entspannt! Das war eine Falle! 💨",
+    "CITY_2_NO": "Gute Entscheidung. Weiter geht's!",
+    "CITY_3_ASK": "Moment... wir sind wieder zu Hause! 🇩🇰 Vielleicht ist das Geschenk ja einfach Kopenhagen?",
+    "CITY_3_MAD": "Nein! Kopenhagen hast du doch jeden Tag! 😤",
+    "CITY_3_NO": "Stimmt, das wäre zu einfach. Also, ab in den Süden!",
+    "QUIZ_1_QUESTION": "Wo hatten Chris und du euer erstes Date?",
+    "QUIZ_1_OPTION_1": "Im Café",
+    "QUIZ_1_OPTION_2": "Im Kino",
+    "QUIZ_1_OPTION_3": "Beim Spazierengehen",
+    "QUIZ_1_RETRY": "Hmm, nicht ganz... nochmal!",
+    "QUIZ_1_RIGHT": "Richtig! Okay, ich beruhige mich wieder. 😌",
+    "QUIZ_2_QUESTION": "Was bestellt Chris im Café eigentlich immer?",
+    "QUIZ_2_OPTION_1": "Flat White",
+    "QUIZ_2_OPTION_2": "Espresso",
+    "QUIZ_2_OPTION_3": "Heiße Schokolade",
+    "QUIZ_2_RETRY": "Nope! Denk an seinen letzten Kaffee ☕️",
+    "QUIZ_2_RIGHT": "Genau! Du kennst ihn wirklich gut.",
+    "QUIZ_3_QUESTION": "Welches Land wollt ihr unbedingt mal zusammen bereisen?",
+    "QUIZ_3_OPTION_1": "Japan",
+    "QUIZ_3_OPTION_2": "Island",
+    "QUIZ_3_OPTION_3": "Mexiko",
+    "QUIZ_3_RETRY": "Daneben! Versuch's nochmal.",
+    "QUIZ_3_RIGHT": "Stimmt! Ich hab's mir notiert. 📝",
+    "QUIZ_4_QUESTION": "Wie sieht Chris' perfekter Sonntag aus?",
+    "QUIZ_4_OPTION_1": "Lange frühstücken",
+    "QUIZ_4_OPTION_2": "Den ganzen Tag arbeiten",
+    "QUIZ_4_OPTION_3": "Steuern machen",
+    "QUIZ_4_RETRY": "Haha, sicher nicht. Nochmal!",
+    "QUIZ_4_RIGHT": "Richtig! Mmm, Frühstück. 🥐",
+    "QUIZ_5_QUESTION": "Was ist Chris' größte Schwäche?",
+    "QUIZ_5_OPTION_1": "Süßigkeiten",
+    "QUIZ_5_OPTION_2": "Pünktlichkeit",
+    "QUIZ_5_OPTION_3": "Zu viele offene Tabs",
+    "QUIZ_5_RETRY": "Das auch, aber nein!",
+    "QUIZ_5_RIGHT": "Ertappt! 🍫",
+    "QUIZ_6_QUESTION": "Was ist das Beste an Weihnachten?",
+    "QUIZ_6_OPTION_1": "Zeit mit den Liebsten",
+    "QUIZ_6_OPTION_2": "Die Geschenke",
+    "QUIZ_6_OPTION_3": "Das Essen",
+    "QUIZ_6_RETRY": "Auch schön, aber nein! Nochmal.",
+    "QUIZ_6_RIGHT": "Genau! ❤️ Und jetzt weiter.",
+    "MADRID_1": "MADRID! ☀️ Sonne, Churros und ihr zwei. Frohe Weihnachten, Sophie!",
+    "HOTEL_1": "Hier geht's hin! Wisch dich schon mal durch ☀️",
+    "DATES_1": "Such dir 10 Tage im Februar oder März aus. Irgendwo darin liegen eure 4 Nächte in Madrid. 🌙",
+    "CAL_WEEKDAYS": "Mo Di Mi Do Fr Sa So",
+    "CAL_MONTH_02": "Februar 2027",
+    "CAL_MONTH_03": "März 2027",
+    "WEATHER_TEMP": "Ø Höchsttemperatur",
+    "WEATHER_RAIN": "Regenrisiko",
+    "BTN_CONFIRM": "Passt!",
+    "VOUCHER_TITLE": "GUTSCHEIN",
+    "VOUCHER_BODY": "Madrid ☀️\nnur Sophie & Chris\n\nChurros, Retiro & La Cabra,\nirgendwann zwischen\n{DATES}",
+    "VOUCHER_SHARE_TEXT": "Hier sind meine Daten für Madrid! ✈️☀️",
+    "BTN_SEND": "An Chris schicken",
+    "VOUCHER_SAVE_HINT": "Klappt das Teilen nicht? Halte das Bild gedrückt, speichere es und schick es Chris per WhatsApp.",
+    "BTN_DOWNLOAD": "Bild speichern",
+    "FINAL_1": "Frohe Weihnachten, Sophie! ❤️",
+    "FINAL_2": "Ich freu mich so auf Madrid mit dir. Bis bald! – Chris",
+    "BTN_REPLAY": "Nochmal von vorn",
+    "HOTEL_TITLE_2": "El Retiro",
+    "HOTEL_TITLE_3": "El Rastro",
+    "HOTEL_TITLE_4": "Templo de Debod",
+    "HOTEL_TITLE_5": "Reina Sofía",
+    "HOTEL_TITLE_6": "Bellas Artes",
+    "HOTEL_TITLE_7": "La Cabra",
+    "BONUS_INTRO": "Bonusfrage! Wenn du die richtig hast, fahren wir den Rest von Kopenhagen Tandem 🚲"
+  }
+}

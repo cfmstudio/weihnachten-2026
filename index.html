@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#13204a">
+  <meta name="format-detection" content="telephone=no, date=no">
+  <title>🎁</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;700&display=block">
+  <script>
+    // Cache-busting: every module and the stylesheet get a fresh version on each load,
+    // so no browser (Safari especially) can run an old copy of the code.
+    (function () {
+      var v = 'v=' + Date.now();
+      var mods = ['main', 'content', 'state', 'loop', 'audio', 'fx', 'sprites', 'santa', 'avatars', 'ui', 'edit', 'airport', 'places', 'stickers', 'scenery', 'europe',
+        'screens/index', 'screens/story', 'screens/street', 'screens/flight', 'screens/hotel', 'screens/dates', 'screens/voucher'];
+      var map = { imports: {} };
+      mods.forEach(function (m) { map.imports['./js/' + m + '.js'] = './js/' + m + '.js?' + v; });
+      var im = document.createElement('script');
+      im.type = 'importmap';
+      im.textContent = JSON.stringify(map);
+      document.head.appendChild(im);
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'css/style.css?' + v;
+      document.head.appendChild(css);
+      window.__V = v;
+    })();
+  </script>
+</head>
+<body>
+  <div class="bleed top"></div><div class="bleed bottom"></div>
+  <div id="app">
+    <div id="stage">
+      <div id="world">
+        <div id="screens"></div>
+        <canvas id="fx"></canvas>
+      </div>
+      <canvas id="wipe"></canvas>
+      <div id="progress"></div>
+      <button id="mute" type="button" data-ui hidden></button>
+      <div id="crt"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'js/main.js?' + window.__V;
+      // a file got lost on a bad connection: try again (up to 3 times) instead of staying black
+      s.onload = function () { try { sessionStorage.removeItem('retries'); } catch (e) { /* ignore */ } };
+      s.onerror = function () {
+        var n = 3;
+        try { n = Number(sessionStorage.getItem('retries')) || 0; sessionStorage.setItem('retries', n + 1); } catch (e) { /* ignore */ }
+        if (n < 3) setTimeout(function () { location.reload(); }, 400 * (n + 1));
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
