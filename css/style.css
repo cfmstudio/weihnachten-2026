@@ -1602,3 +1602,7 @@ body { background: transparent; }
 .walk-back .wb-arrows i { width: 0; height: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-right: 13px solid #fff3d6; filter: drop-shadow(2px 2px 0 var(--ink)); }
 .dialog.walking.can-back .walk-back { display: flex; }
 .dialog.walking.can-back .walk-pad { left: calc(24% + 8px); }
+
+/* the game box keeps one height (room for 5 lines, the longest in the game), so the street never jumps when a line is longer */
+.game-col .dialog { height: 168px; min-height: 0; box-sizing: border-box; }
+.game-col .dlg-text { max-height: 125px; overflow: hidden; }
