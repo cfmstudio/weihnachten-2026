@@ -73,11 +73,17 @@ export class Dialog {
   }
 
   /** Show a line; resolves when she taps the ▶ button. */
-  async say(key, value, mood = 'normal') {
+  /** With `auto` the line also moves on by itself after a short reading time (a tap is still quicker). */
+  async say(key, value, mood = 'normal', { auto = false } = {}) {
     this.mood(mood);
     this.el.classList.add('show');
     await this.type(key, value);
     await this.waitFor((resolve) => {
+      if (auto) {
+        const len = (this.text.textContent || '').length;
+        const t = setTimeout(resolve, Math.max(1700, Math.min(3800, 900 + len * 38)));
+        const done = resolve; resolve = () => { clearTimeout(t); done(); };
+      }
       // a tap anywhere on the box continues; the little arrow only shows it
       const b = h('button', 'btn-next dlg-next', this.actions);
       b.type = 'button';

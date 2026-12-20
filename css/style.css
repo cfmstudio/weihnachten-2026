@@ -12,7 +12,7 @@
   --body: 'Pixelify Sans', ui-monospace, monospace;
   --top: calc(env(safe-area-inset-top, 0px) + 44px);
   /* bottom edge to keep clear: the home indicator, or Safari's bar when the page runs underneath it */
-  --sb: max(env(safe-area-inset-bottom, 0px), calc(100lvh - 100dvh));
+  --sb: env(safe-area-inset-bottom, 0px); /* the page now ends exactly where Safari's bottom strip begins */
   --bottom: calc(var(--sb) + 14px);
 }
 
@@ -30,7 +30,7 @@ body {
   /* not fixed: on the iPhone the page then runs under the status bar and Safari's bar, edge to edge */
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 100lvh;
+  height: 100dvh; /* exactly the visible part: Safari covers anything below with its bottom strip */
   margin: 0;
   font-family: var(--body);
   color: var(--cream);
@@ -1573,9 +1573,32 @@ body.ready #stage { opacity: 1; }
 /* iPhone edges: top half of the page background in the screen's top colour, bottom half in its bottom colour */
 /* the colours behind and beyond the page: far past the top and the bottom, so no bar of another colour ever shows */
 html { background: var(--edge-top, #070a1d); }
-.bleed { position: fixed; left: -50vw; right: -50vw; z-index: -1; pointer-events: none; }
-.bleed.top { top: -150vh; bottom: 50%; background: var(--edge-top, #070a1d); }
-.bleed.bottom { top: 50%; bottom: -150vh; background: var(--edge-bottom, #070a1d); }
+/* iPhone Safari paints its status bar and toolbar strips in the colour of a solid bar fixed at that edge
+   (tested on the phone): one at the top, one at the bottom, each in the screen's own edge colour */
+.edgebar { position: fixed; left: 0; right: 0; height: 3px; z-index: 9999; pointer-events: none; }
+.edgebar.top { top: 0; background-color: var(--edge-top, #070a1d); }
+.edgebar.bottom { bottom: 0; background-color: var(--edge-bottom, #070a1d); }
 body { background: transparent; }
 .sticker { image-rendering: pixelated; }
 .quiz.bonus .quiz-win { box-shadow: 0 -5px 0 0 var(--ink), 0 5px 0 0 var(--ink), -5px 0 0 0 var(--ink), 5px 0 0 0 var(--ink), inset 0 0 0 4px var(--green3), 0 14px 0 0 rgba(20,15,36,.5); }
+
+/* the game box waits out of sight while she walks in, then slides up with the walk button */
+.dialog { transition: transform .35s cubic-bezier(.2, 1.5, .5, 1), opacity .2s; }
+.dialog.away { transform: translateY(40%); opacity: 0; pointer-events: none; }
+
+/* stickers land flat and straight: a tilted or blurred picture gets smoothed on the iPhone */
+.sticker { filter: none; image-rendering: pixelated; animation: stampIn .14s cubic-bezier(.55, 0, .9, .4) both, stampJolt .22s ease-out .14s both, stampOut .2s ease-in calc(var(--hold) + .14s) forwards; transform: translate(0, -50%); }
+@keyframes stampIn { from { transform: translate(0, -50%) scale(2.6) rotate(calc(var(--rot) * -1.5)); opacity: 0; } to { transform: translate(0, -50%) scale(1) rotate(0deg); opacity: 1; } }
+@keyframes stampJolt { 0% { transform: translate(0, -50%) scale(.93, 1.06); } 55% { transform: translate(0, -50%) scale(1.03, .98); } 100% { transform: translate(0, -50%); } }
+@keyframes stampOut { from { transform: translate(0, -50%); opacity: 1; } to { transform: translate(0, -50%) scale(.6) rotate(var(--rot)); opacity: 0; } }
+
+/* the city glow now sits in the map, under the plane (it used to wash the plane out) */
+.vignette::before { display: none; }
+
+/* the small back button: a quarter of the box, left of the walk button */
+.walk-back { display: none; position: absolute; left: 8px; top: 8px; bottom: 8px; width: calc(24% - 8px); border: 0; padding: 0; margin: 0; align-items: center; justify-content: center; cursor: pointer; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; background: #b98752; box-shadow: inset 0 5px 0 #e0b27c, inset 5px 0 0 #e0b27c, inset 0 -10px 0 #7a5530, inset -5px 0 0 #7a5530, 0 0 0 4px var(--ink); }
+.walk-back.held { background: #a3733f; box-shadow: inset 0 8px 0 #7a5530, inset 5px 0 0 #7a5530, inset 0 -4px 0 #e0b27c, 0 0 0 4px var(--ink); }
+.walk-back > span { pointer-events: none; display: flex; gap: 2px; padding-bottom: 6px; }
+.walk-back .wb-arrows i { width: 0; height: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-right: 13px solid #fff3d6; filter: drop-shadow(2px 2px 0 var(--ink)); }
+.dialog.walking.can-back .walk-back { display: flex; }
+.dialog.walking.can-back .walk-pad { left: calc(24% + 8px); }

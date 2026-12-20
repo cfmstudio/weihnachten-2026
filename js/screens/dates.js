@@ -27,6 +27,15 @@ export function windowSettings() {
 }
 
 /** "12.02.–21.02.2027" */
+/** The two ends of the window as day.month., without the year: ['12.02.', '21.02.'] */
+export function rangeParts(startIso) {
+  if (!startIso) return null;
+  const { length } = windowSettings();
+  const a = parseDate(startIso), b = addDays(a, length - 1);
+  const dm = (d) => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.`;
+  return [dm(a), dm(b)];
+}
+
 export function formatRange(startIso) {
   if (!startIso) return null;
   const { length } = windowSettings();

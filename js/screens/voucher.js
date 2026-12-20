@@ -5,7 +5,7 @@ import { audio } from '../audio.js';
 import { fx } from '../fx.js';
 import { h, button } from '../ui.js';
 import { state } from '../state.js';
-import { formatRange } from './dates.js';
+import { formatRange, rangeParts } from './dates.js';
 import { loadImage } from './street.js';
 import { santaFrame, SantaView } from '../santa.js';
 import { avatarFrame } from '../avatars.js';
@@ -138,11 +138,39 @@ function sceneLife(g, W, H, t, { santa: withSanta = true } = {}) {
   // the two of them, close together
   [['chris', 418, 0], ['sophie', 640, 0.5]].forEach(([who, cx, d]) => {
     const u = (t * 0.9 + d) % 2, up = u < 0.5 ? Math.sin(u * 2 * Math.PI) : 0;
-    const a = avatarFrame(who, { mood: 'happy', pose: u < 0.5 ? 'jump' : 'stand' }, 44);
-    draw(a, cx - (a.width * 8) / 2, H - 78 - a.height * 8 - Math.max(0, up) * 34, 8);
+    const a = avatarFrame(who, { mood: 'happy', pose: u < 0.5 ? 'jump' : 'stand' }, 88); // finer grid: as sharp as the rest
+    draw(a, cx - (a.width * 4) / 2, H - 78 - a.height * 4 - Math.max(0, up) * 34, 4);
   });
   const k = 9 + Math.round(Math.sin(t * 5) * 1.5), hb = heart('R');
   draw(hb, 530 - (hb.width * k) / 2, H - 720 - (hb.height * k) / 2, k);
+}
+
+/** The two dates in a gold-framed ticket: big crisp pixel letters and a pixel arrow between them. */
+function dateTicket(g, cx, top, parts) {
+  const [a, b] = parts || ['[DATES]', ''];
+  const size = 46, font = `${size}px ${FONTS.heading}`;
+  g.font = font; g.textBaseline = 'top'; g.textAlign = 'left';
+  const wa = g.measureText(a).width, wb = g.measureText(b).width, arrowW = 84, gap = 30;
+  const inner = wa + gap + arrowW + gap + wb, w = Math.round(inner + 96), h = 124, x = Math.round(cx - w / 2), y = Math.round(top);
+  const u = 6;
+  // pixel frame: ink outline, gold rim, dark inside, little notches like a ticket
+  g.fillStyle = PAL.ink; g.fillRect(x - u, y + u, w + u * 2, h - u * 2); g.fillRect(x, y, w, h);
+  g.fillStyle = PAL.gold3; g.fillRect(x + u, y + u, w - u * 2, h - u * 2);
+  g.fillStyle = '#2a1546'; g.fillRect(x + u * 2, y + u * 2, w - u * 4, h - u * 4);
+  g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(x + u * 2, y + u * 2, w - u * 4, u * 2);
+  [y + h / 2 - u * 2].forEach((ny) => { g.fillStyle = PAL.ink; g.fillRect(x - u, ny, u * 3, u * 4); g.fillRect(x + w - u * 2, ny, u * 3, u * 4); });
+  for (let i = x + u * 5; i < x + w - u * 5; i += u * 3) { g.fillStyle = 'rgba(246,193,59,0.35)'; g.fillRect(i, y + u * 3, u, u * 0.5); g.fillRect(i, y + h - u * 3.5, u, u * 0.5); }
+  // the dates, with a hard shadow
+  let tx = Math.round(cx - inner / 2);
+  const ty = Math.round(y + (h - size) / 2 + 2);
+  const word = (s, x0) => { g.fillStyle = PAL.ink; g.fillText(s, x0 + 5, ty + 5); g.fillStyle = '#fff3d6'; g.fillText(s, x0, ty); };
+  word(a, tx); tx += wa + gap;
+  // pixel arrow
+  const ax = Math.round(tx), ay = Math.round(y + h / 2), q = 6;
+  const arrow = (c, dx, dy) => { g.fillStyle = c; g.fillRect(ax + dx, ay - q + dy, arrowW - q * 4, q * 2); for (let i = 0; i < 5; i++) g.fillRect(ax + arrowW - q * 5 + i * q + dx, ay - q * (5 - i) + dy, q, q * 2 * (5 - i)); };
+  arrow(PAL.ink, 5, 5); arrow(PAL.red3, 0, 0); g.fillStyle = '#ff8fa0'; g.fillRect(ax, ay - q, arrowW - q * 4, q * 0.8);
+  tx += arrowW + gap;
+  word(b, tx);
 }
 
 export async function drawVoucher(startIso) {
@@ -181,17 +209,19 @@ export async function drawVoucher(startIso) {
   const title = val('VOUCHER_TITLE');
   drawText(g, title ?? '[VOUCHER_TITLE]', V.title || { x: W / 2, y: 330, size: 64, font: 'heading' }, title == null);
 
-  const range = formatRange(startIso) || '[DATES]';
+  // the text, then the dates on their own in a ticket box ({DATES} marks where the sentence leads into them)
+  const parts = rangeParts(startIso);
   const body = val('VOUCHER_BODY');
-  let bodyText;
-  if (body == null) bodyText = `[VOUCHER_BODY]\n\n${range}`;
-  else if (body.includes('{DATES}')) bodyText = body.split('{DATES}').join(range);
-  else bodyText = `${body}\n\n${range}`;
   const bodySpec = V.body || { x: W / 2, y: 620, size: 50, font: 'body' };
-  if (body == null) {
-    const y = drawText(g, '[VOUCHER_BODY]', bodySpec, true);
-    drawText(g, range, { ...bodySpec, y: y + 40 }, false);
-  } else drawText(g, bodyText, bodySpec, false);
+  let y;
+  if (body == null) y = drawText(g, '[VOUCHER_BODY]', bodySpec, true);
+  else {
+    const [before, after = ''] = body.split('{DATES}');
+    y = drawText(g, before.replace(/[\s:–-]+$/, ''), bodySpec, false); // the sentence runs straight into the ticket
+    const tail = after.replace(/^[\s.,!]+$/, '').trim();
+    if (tail) y = drawText(g, tail, { ...bodySpec, y: y + 10 }, false);
+  }
+  dateTicket(g, W / 2, y + 36, parts);
 
   const paint = (ctx, t, opts) => {
     ctx.drawImage(back, 0, 0);

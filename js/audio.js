@@ -442,11 +442,20 @@ class AudioEngine {
 
     Object.entries(this.cfg.songs || {}).forEach(([name, url]) => this.load(name, url));
 
+    // Back from another app: iOS leaves the audio 'interrupted' and only lets it restart from a touch.
+    // So try at once, retry for a moment, and resume for sure on her next touch anywhere.
+    const wake = () => {
+      if (!this.ctx || !this.unlocked || document.hidden || this.ctx.state === 'running') return;
+      this.ctx.resume().catch(() => {});
+    };
     document.addEventListener('visibilitychange', () => {
       if (!this.ctx || !this.unlocked) return;
-      if (document.hidden) this.ctx.suspend();
-      else this.ctx.resume();
+      if (document.hidden) { this.ctx.suspend(); return; }
+      wake(); [300, 900, 2000].forEach((ms) => setTimeout(wake, ms));
     });
+    window.addEventListener('pageshow', wake);
+    window.addEventListener('focus', wake);
+    ['pointerdown', 'touchend', 'keydown'].forEach((n) => window.addEventListener(n, () => { if (this.ctx && this.unlocked && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); }, { capture: true, passive: true }));
   }
 
   /** spec: "path.mp3" or { "file": "path.mp3", "start": seconds } */
@@ -493,6 +502,11 @@ class AudioEngine {
   }
 
   /** Mario Kart style "final lap": the current music speeds up (on) or goes back to normal (off). */
+  /** Everything that plays stops right now (a hard cut for a big impact). */
+  cutAll() {
+    Object.values(this.songs).forEach((s) => { if (s.playing) { this.ramp(s.gain.gain, 0, 0.04); setTimeout(() => s.stop(), 80); } });
+  }
+
   finalLap(on) {
     const k = on ? (this.cfg.finalLapSpeed || 1.15) : 1;
     if (Boolean(on) === Boolean(this.lap)) return;

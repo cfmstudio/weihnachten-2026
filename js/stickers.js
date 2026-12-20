@@ -34,13 +34,23 @@ export function sticker(kinds, { chance = 1, delay = 0, size = 0.8, hold = 950, 
   setTimeout(() => {
     const world = document.getElementById('world');
     if (!world) return;
-    const el = document.createElement('img');
-    el.className = 'sticker';
-    el.alt = '';
-    el.src = `assets/stickers/${FILES[pick]}.png`;
     // stamped onto the middle of the screen: big, hard and quick
-    const img = cache[FILES[pick]], ar = img && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
-    const W = world.clientWidth, H = world.clientHeight, w = Math.round(Math.min(W * size, H * 0.55 * ar)); // tall ones by height
+    const img = cache[FILES[pick]];
+    if (!img || !img.naturalWidth) return;
+    const ar = img.naturalWidth / img.naturalHeight;
+    const W = world.clientWidth, H = world.clientHeight;
+    // a whole number of screen pixels per sticker pixel: every pixel stays a sharp square
+    const dpr = window.devicePixelRatio || 1, want = Math.min(W * size, H * 0.55 * ar) * dpr;
+    const k = Math.max(1, Math.round(want / img.naturalWidth)), pw = img.naturalWidth * k, ph = img.naturalHeight * k, sh = 2 * k;
+    const el = document.createElement('canvas');
+    el.className = 'sticker';
+    el.width = pw; el.height = ph + sh;
+    const g = el.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.globalAlpha = 0.4; g.drawImage(img, 0, sh, pw, ph); // a hard shadow below, darkened next
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#14101f'; g.fillRect(0, 0, pw, ph + sh);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(img, 0, 0, pw, ph);
+    const w = pw / dpr;
     side = -side;
     el.style.width = `${w}px`;
     el.style.left = `${Math.round((W - w) / 2 + side * W * (0.02 + Math.random() * 0.04))}px`;

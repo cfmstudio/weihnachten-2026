@@ -261,6 +261,8 @@ function setupGestures() {
     }
     if (Math.abs(dx) < 14 && Math.abs(dy) < 14 && dt < 700) {
       const r = stage.getBoundingClientRect();
+      // Madrid slideshow: taps next to the photos must not skip to the calendar; only the bottom half moves on
+      if (app.root && app.root.classList.contains('s-hotel') && e.clientY - r.top < r.height * 0.5) return;
       if (e.clientX - r.left < r.width * 0.3) prev(); else next();
     }
   });

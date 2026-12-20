@@ -16,8 +16,8 @@
     "XMAS_SMALL": "Merry Christmas...",
     "NOT_ENOUGH": "Ok nicht genug...",
     "OTT_1": "MERRY CHRISTMAS!!!",
-    "APART_1": "Schade dass wir heute nicht zusammen sein können :((",
-    "APART_2": "Ich hoffe du hast eine wunderschöne Zeit mit deiner Family :)))",
+    "APART_1": "Schade dass wir heute nicht zusammen sein können 🙁",
+    "APART_2": "Ich hoffe du hast eine wunderschöne Zeit mit deiner Family! 🥰",
     "AI_1": "Zum Glück konnte ich mir Hilfe von AI holen, um dein Geschenk trotzdem zu dir zu bringen.",
     "AI_2": "Leider ist AI - wie du weißt - nicht immer perfekt... du musst also auch selbst ein bisschen helfen.",
     "SANTA_INTRO_1": "SOPHIE! Ich habe ein Geschenk für dich. Ich weiß nur nicht mehr welches...",
@@ -28,7 +28,7 @@
     "BTN_NO": "Nein",
     "TIRED_1": "Hmm... irgendwie war das alles nichts. Was machen wir denn jetzt?",
     "DRIVE_STOP": "Stop! Nicht ohne Führerschein 😤",
-    "BONUS_INTRO": "",
+    "BONUS_INTRO": "Genug gelaufen... du kannst dir ein Fahrrad verdienen, wenn du eine Frage beantworten kannst.",
     "TRIP_IDEA_1": "Moment... was, wenn das perfekte Geschenk gar kein Gegenstand ist? Dieser ganze Konsum stößt ja auch viel zu viel Co2 aus...",
     "TRIP_IDEA_2": "Aber wie wäre es mit einer Reise? Du fliegst ja sowieso so selten, natürlich muss es das sein! Da hätte ich mal früher drauf kommen sollen. Aber wohin?",
     "MAP_CPH": "HOME 🇩🇰☕️🧘‍♀️",
@@ -54,13 +54,13 @@
     "WEATHER_RAIN": "",
     "BTN_CONFIRM": "LFG!!!",
     "VOUCHER_TITLE": "",
-    "VOUCHER_BODY": "Madrid 🌟\nfür Sophie 💗\n\nGrauer Himmel, Regen, Kälte -> 🪄 Churros, Sonne, neue Stadt – irgendwann zwischen {DATES}.",
+    "VOUCHER_BODY": "Madrid 🌟\nfür Sophie 💗\n\nGrauer Himmel, Regen, Kälte 🧙🏻‍♂️-> 🪄 Churros, Sonne, neue Stadt – irgendwann zwischen {DATES}.",
     "VOUCHER_SHARE_TEXT": "Yo buch mal jetzt schnell aber.",
     "BTN_SEND": "Mir schicken :)",
     "VOUCHER_SAVE_HINT": "",
     "BTN_DOWNLOAD": "",
     "FINAL_1": "",
-    "FINAL_2": "Ich freue mich auf den Trip mit dir!! Bis bald. 💗",
+    "FINAL_2": "Ich freue mich auf den Trip mit dir!! Bis bald 💗",
     "BTN_REPLAY": ""
   },
   "_copy_notes": {
@@ -210,7 +210,7 @@
       "jingle": "builtin",
       "deck": "builtin"
     },
-    "_songs_note": "intro = flute Silent Night (built in), party = from the explosion until the game, jingle = Jingle Bells chiptune for the street (screens 8-11), deck = Deck the Halls chiptune from Santa's idea through the flight (screens 12-13), celebrate = from the Madrid reveal to the end. \"builtin\" plays the song made in code; a path plays that MP3. A song can also be {\"file\": path, \"start\": seconds} to start (and loop back) at that point.",
+    "_songs_note": "intro = flute Silent Night (built in), party = from the explosion until the game, jingle = Jingle Bells chiptune for the street (screens 8-11), deck = Deck the Halls chiptune from Santa's idea through the flight (screens 12-13), celebrate = from the Madrid reveal to the end. \"builtin\" plays the song made in code; a path plays that MP3. A song can also be {\"file\": path, \"start\": seconds} to start (and loop back) at that point. The music stops on the bench (screen 11) and Deck the Halls starts fresh on screen 12.",
     "crossfadeSeconds": 1.5,
     "musicVolume": 0.8,
     "effectsVolume": 0.7,
@@ -255,16 +255,14 @@
       },
       "9": {
         "song": "jingle",
-        "volume": 0.8,
-        "restart": true
+        "volume": 0.8
       },
       "10": {
         "song": "jingle",
         "volume": 0.75
       },
       "11": {
-        "song": "jingle",
-        "volume": 0.45
+        "song": null
       },
       "12": {
         "song": "deck",
@@ -278,9 +276,8 @@
       "14": {
         "song": "celebrate",
         "volume": 0.9,
-        "delay": 2.2,
         "restart": true,
-        "fadeIn": 0.05
+        "fadeIn": 0.02
       },
       "15": {
         "song": "celebrate",
@@ -433,6 +430,6 @@
     "HOTEL_TITLE_5": "Reina Sofía",
     "HOTEL_TITLE_6": "Bellas Artes",
     "HOTEL_TITLE_7": "La Cabra",
-    "BONUS_INTRO": "Bonusfrage! Wenn du die richtig hast, fahren wir den Rest von Kopenhagen Tandem 🚲"
+    "BONUS_INTRO": "Oh, ein Tandem! 🚲 Bonusfrage: Wenn du die richtig hast, fahren wir den Rest von Kopenhagen damit."
   }
 }

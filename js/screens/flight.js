@@ -317,6 +317,14 @@ class MapScene {
 
     // plane
     const p = this.screen(pl, v);
+    // the warm glow behind a city scene: painted under the plane, so it never washes the plane out
+    this.vigGlow = this.vig ? Math.min(1, (this.vigGlow || 0) + dt * 2.5) : Math.max(0, (this.vigGlow || 0) - dt * 3);
+    if (this.vigGlow > 0) {
+      const r = g.canvas.clientWidth ? this.CW / g.canvas.clientWidth : 1, gx = p.x, gy = p.y - 55 * r, R = 170 * r;
+      const glow = g.createRadialGradient(gx, gy, 0, gx, gy, R);
+      glow.addColorStop(0, `rgba(255, 241, 166, ${0.28 * this.vigGlow})`); glow.addColorStop(0.65, 'rgba(255, 241, 166, 0)');
+      g.fillStyle = glow; g.fillRect(gx - R, gy - R, R * 2, R * 2);
+    }
     const sc = (2.1 + 0.7 * Math.max(0, Math.min(1, (this.cam.z - 1.35) / (ZOOM - 1.35)))) * (1 - pl.landed * 0.25) * (1 + 11 * (pl.grow || 0) * (pl.grow || 0));
     const w = PLANE_W * sc, hh = 24 * sc;
     const jit = pl.shake ? 3 : pl.scared ? 2 : 0;
@@ -794,9 +802,9 @@ export const flight = (root, app) => {
         state.flight.idx = STOPS.length;
         state.flight.done = true;
         save();
-        // white-out on the impact, straight into the reveal
-        audio.sfx('burst');
-        flash(document.getElementById('world'), '#ffffff', 900);
+        // white-out on the impact, straight into the reveal: the music cuts and Madrid drops on the same frame
+        audio.cutAll();
+        flash(document.getElementById('world'), '#ffffff', 700);
         app.goTo(14, 0, 1, { cut: true });
         return;
       }

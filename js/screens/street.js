@@ -22,6 +22,7 @@ const STROLL = 44; // walking speed while she holds the button
 const DRIVE = 52; // the same for the car
 const BIKE = 78; // on the tandem (won with the bonus question)
 const BERLIN_X = PLAN.at[PLACES.findIndex((p) => p.id === 'berlin')] - 20; // the tandem stays in Copenhagen
+const BIKE_X = ITEM_X[0] + 120; // the tandem waits on the pavement a little after the first present: the bonus stop
 const START_X = 34;
 const GAP = 28; // how far Sophie walks behind Santa
 const SOPHIE_GRID = 52;
@@ -81,6 +82,25 @@ class WalkPad {
     this.box = dialogEl;
     this.held = false;
     this.known = false; // has she understood it yet?
+    // a small button on the left: hold it to walk back a bit
+    const bb = this.backEl = h('button', 'walk-back', dialogEl);
+    bb.type = 'button';
+    bb.setAttribute('data-ui', '');
+    const ba = h('span', 'wb-arrows', bb);
+    for (let i = 0; i < 2; i++) h('i', '', ba);
+    this.backHeld = false;
+    const bdown = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (!this.box.classList.contains('walking')) return;
+      try { bb.setPointerCapture(e.pointerId); } catch (err) { /* not a real pointer */ }
+      if (!this.backHeld) audio.sfx('select', { pitch: 0.8 });
+      this.backHeld = true; bb.classList.add('held');
+    };
+    const bup = () => { this.backHeld = false; bb.classList.remove('held'); };
+    bb.addEventListener('pointerdown', bdown);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => bb.addEventListener(n, bup));
+    bb.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    this.bup = bup;
     const b = this.el = h('button', 'walk-pad', dialogEl);
     b.type = 'button';
     b.setAttribute('data-ui', '');
@@ -94,14 +114,18 @@ class WalkPad {
       try { b.setPointerCapture(e.pointerId); } catch (err) { /* not a real pointer */ }
       this.set(true);
     };
-    const up = () => this.set(false);
+    const up = () => { this.set(false); this.bup(); };
     b.addEventListener('pointerdown', down);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => b.addEventListener(n, up));
     b.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false }); // no iOS magnifier or text menu
     this.blur = up;
     window.addEventListener('blur', up);
     document.addEventListener('visibilitychange', up);
-    this.key = (e) => { if (e.code === 'ArrowRight' || e.code === 'Space') { e.preventDefault(); this.set(e.type === 'keydown' && this.box.classList.contains('walking')); } };
+    this.key = (e) => {
+      const on = e.type === 'keydown' && this.box.classList.contains('walking');
+      if (e.code === 'ArrowRight' || e.code === 'Space') { e.preventDefault(); this.set(on); }
+      if (e.code === 'ArrowLeft' && this.box.classList.contains('can-back')) { e.preventDefault(); this.backHeld = on; this.backEl.classList.toggle('held', on); }
+    };
     window.addEventListener('keydown', this.key);
     window.addEventListener('keyup', this.key);
   }
@@ -111,8 +135,14 @@ class WalkPad {
     if (on) { this.known = true; this.el.classList.add('known'); }
     this.el.classList.toggle('held', on);
   }
-  show(icon = '🚶🏻‍♀️') { if (!this.box.classList.contains('walking') || this.icon.textContent !== icon) { this.held = false; this.el.classList.remove('held'); } this.icon.textContent = icon; this.box.classList.add('walking'); }
-  hide() { this.set(false); this.box.classList.remove('walking'); }
+  show(icon = '🚶🏻‍♀️', { back = true } = {}) {
+    if (!this.box.classList.contains('walking') || this.icon.textContent !== icon) { this.held = false; this.el.classList.remove('held'); }
+    this.icon.textContent = icon;
+    const t = this.box.querySelector('.dlg-text'); if (t) t.textContent = ''; // the last line must not show up again when the button goes
+    this.box.classList.toggle('can-back', back);
+    this.box.classList.add('walking');
+  }
+  hide() { this.set(false); this.bup(); this.box.classList.remove('walking', 'can-back'); }
   destroy() {
     window.removeEventListener('blur', this.blur);
     document.removeEventListener('visibilitychange', this.blur);
@@ -537,7 +567,7 @@ class StreetScene {
     // which he does not allow
     s.mood = 'mad'; s.shake = true;
     audio.sfx('mad');
-    await dialog.say('DRIVE_STOP', undefined, 'mad'); check();
+    await dialog.say('DRIVE_STOP', undefined, 'mad', { auto: true }); check();
     dialog.hide();
     dialog.text.textContent = '';
     s.shake = false;
@@ -562,7 +592,7 @@ class StreetScene {
     this.eng = eng;
     const end = PLAN.ride.to + 18, pad = this.pad;
     let honked = false;
-    pad.show('🚗'); // now it is the accelerator
+    pad.show('🚗', { back: false }); // now it is the accelerator
     await new Promise((resolve) => {
       const off = onFrame((dt) => {
         const left = end - s.x;
@@ -596,38 +626,65 @@ class StreetScene {
     s.look = 1;
   }
 
-  /** The tandem: Santa steers in front, Sophie pedals behind with her arms round him. */
+  /** The tandem: Santa steers in front, Sophie pedals behind with her arms round his waist. */
   drawTandem(g, bx, riders) {
     if (bx < -80 || bx > VIEW_W + 10) return;
-    const fy = this.floorY, P = (x, y, c, w = 1.2) => { g.fillStyle = c; g.fillRect(bx + x - w / 2, y - w / 2, w, w); };
-    const line = (x0, y0, x1, y1, c, w = 1.2) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2); for (let i = 0; i <= n; i++) P(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, c, w); };
-    const wheel = (cx) => { for (let a = 0; a < 6.28; a += 0.12) P(cx + Math.cos(a) * 7, fy - 7 + Math.sin(a) * 7, INKC, 1.4); for (let a = 0; a < 3.14; a += 0.785) line(cx - Math.cos(a + this.crank * 0.5) * 6, fy - 7 - Math.sin(a + this.crank * 0.5) * 6, cx + Math.cos(a + this.crank * 0.5) * 6, fy - 7 + Math.sin(a + this.crank * 0.5) * 6, '#c3ccd8', 0.5); P(cx, fy - 7, '#8a93a6', 2); };
-    const RED = '#d6213a';
-    const legs = (hx, kx, col, shoe, phase) => [0, Math.PI].forEach((o) => {
-      const a = this.crank + phase + o, px = kx + Math.cos(a) * 3.5, py = fy - 8 + Math.sin(a) * 3.5;
-      const knx = (hx + px) / 2 + 3, kny = Math.min(fy - 15, (fy - 19 + py) / 2 - 2);
-      line(hx, fy - 19, knx, kny, col, 2.6); line(knx, kny, px, py, col, 2.3); P(px + 0.6, py, shoe, 2.4);
-    });
-    if (riders) legs(25, 27, '#6f8fc2', '#f4f1ea', 0.6);
+    const fy = this.floorY;
+    const snap = (v) => Math.round(v * SQ) / SQ; // whole screen pixels only: no soft, broken edges
+    const P = (x, y, c, w = 1, h = w) => { g.fillStyle = c; g.fillRect(snap(bx + x - w / 2), snap(y - h / 2), Math.max(1 / SQ, snap(w)), Math.max(1 / SQ, snap(h))); };
+    const line = (x0, y0, x1, y1, c, w = 1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * SQ); for (let i = 0; i <= n; i++) P(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, c, w); };
+    const FRAME = '#f2b632', FRAME_HI = '#ffe08a', SPOKE = '#c3ccd8';
+    const wheel = (cx) => {
+      for (let a = 0; a < 6.28; a += 0.1) P(cx + Math.cos(a) * 7, fy - 7 + Math.sin(a) * 7, INKC, 1.5);
+      for (let k = 0; k < 4; k++) { const a = k * 0.785 + this.crank * 0.5; line(cx - Math.cos(a) * 5.6, fy - 7 - Math.sin(a) * 5.6, cx + Math.cos(a) * 5.6, fy - 7 + Math.sin(a) * 5.6, SPOKE, 0.5); }
+      P(cx, fy - 7, '#8a93a6', 2);
+    };
+    // one leg: hip on the saddle, knee up and forward, foot on the turning pedal
+    const leg = (hx, kx, phase, far, trousers, shoe) => {
+      const a = this.crank + phase + (far ? Math.PI : 0), px = kx + Math.cos(a) * 3.2, py = fy - 8 + Math.sin(a) * 3.2;
+      const hy = fy - 20, d = Math.hypot(px - hx, py - hy), L = 7.2; // thigh and shin length
+      const h = Math.sqrt(Math.max(0, L * L - (d / 2) * (d / 2)));
+      const mx = (hx + px) / 2, my = (hy + py) / 2, nx = (py - hy) / d, ny = -(px - hx) / d; // knee bends forward
+      const knx = mx - nx * h, kny = my - ny * h;
+      const c = far ? shade(trousers) : trousers;
+      line(hx, hy, knx, kny, c, 3); line(knx, kny, px, py, c, 2.6);
+      P(px + 1, py + 0.5, far ? '#2a2a33' : shoe, 3.4, 1.8);
+    };
+    const shade = (hex) => { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.round(v * 0.62); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+    const JEANS = '#6f8fc2', SNEAK = '#f4f1ea', SUIT = '#a8182c', BOOT = '#1f1f27';
+    if (riders) { leg(25, 27, 0.6, true, JEANS, SNEAK); leg(45, 47, 0, true, SUIT, BOOT); }
     wheel(9); wheel(65);
-    line(9, fy - 7, 27, fy - 8, RED, 1.6); line(27, fy - 8, 47, fy - 8, RED, 1.6); line(47, fy - 8, 65, fy - 7, RED, 1.6);
-    line(25, fy - 18, 27, fy - 8, RED, 1.6); line(45, fy - 18, 47, fy - 8, RED, 1.6); line(25, fy - 16, 45, fy - 16, RED, 1.6); line(45, fy - 16, 60, fy - 18, RED, 1.6); line(60, fy - 18, 65, fy - 7, RED, 1.6);
-    line(58, fy - 23, 60, fy - 18, '#8a93a6', 1.2); line(55, fy - 23, 61, fy - 23, INKC, 1.4); P(63, fy - 20, '#fff3b0', 1.8);
-    g.fillStyle = INKC; g.fillRect(bx + 21, fy - 20, 8, 2); g.fillRect(bx + 41, fy - 20, 8, 2);
-    for (let i = 0; i < 6; i++) P(13 + i * 2, fy - 12 - (i % 2), i % 2 ? '#ffffff' : RED, 1); // ribbon on the rack
+    // frame: two saddles, two cranks, chain stays, front fork and handlebar
+    line(9, fy - 7, 27, fy - 8, FRAME, 1.6); line(27, fy - 8, 47, fy - 8, FRAME, 1.6); line(47, fy - 8, 65, fy - 7, FRAME, 1.6);
+    line(25, fy - 19, 27, fy - 8, FRAME, 1.6); line(45, fy - 19, 47, fy - 8, FRAME, 1.6); line(25, fy - 16, 45, fy - 16, FRAME, 1.6); line(45, fy - 16, 60, fy - 18, FRAME, 1.6);
+    line(60, fy - 18, 65, fy - 7, FRAME, 1.6); line(26, fy - 16.5, 44, fy - 16.5, FRAME_HI, 0.5);
+    line(59, fy - 24, 60, fy - 18, '#8a93a6', 1.2); line(56, fy - 24, 62, fy - 24, INKC, 1.5); P(63.5, fy - 20.5, '#fff3b0', 2); // bar and lamp
+    [27, 47].forEach((kx) => { P(kx, fy - 8, '#8a93a6', 2.4); const a = this.crank; line(kx, fy - 8, kx + Math.cos(a) * 3.2, fy - 8 + Math.sin(a) * 3.2, '#5f616f', 1); });
+    g.fillStyle = INKC; P(24, fy - 20, INKC, 7, 2); P(44, fy - 20, INKC, 7, 2); // saddles
+    for (let i = 0; i < 6; i++) P(12 + i * 2, fy - 12 - (i % 2), i % 2 ? '#ffffff' : '#d6213a', 1); // ribbon on the rack
     if (!riders) return;
-    const sa = santaBust('happy', Math.floor(this.t * 2) % 2 === 0, false, 56), so = avatarBust('sophie', 'happy', this.sophie.blinkIn < 0, 46);
     const bob = Math.round(Math.sin(this.crank * 2)) * 0.5;
-    g.drawImage(so, bx + 26 - so.width / SQ / 2, fy - 18.5 - so.height / SQ + bob, so.width / SQ, so.height / SQ);
-    line(29, fy - 24 + bob, 40, fy - 22, '#2c2936', 2.2); P(40.5, fy - 22, '#f5c3a4', 1.8); // her arms round him
-    legs(45, 47, '#d6213a', '#5f616f', 0);
-    g.drawImage(sa, bx + 46 - sa.width / SQ / 2, fy - 17.5 - sa.height / SQ - bob, sa.width / SQ, sa.height / SQ);
-    line(52, fy - 25 - bob, 57, fy - 23, '#d6213a', 2.4); P(57.5, fy - 23, '#8d8f9e', 2);
+    const sa = santaBust('happy', Math.floor(this.t * 2) % 2 === 0, false, 56), so = avatarBust('sophie', 'happy', this.sophie.blinkIn < 0, 46);
+    // Sophie: near leg, her body, then her arms reaching round to him
+    leg(25, 27, 0.6, false, JEANS, SNEAK);
+    P(25.5, fy - 21 + bob, '#2c2936', 6, 4); // hips on the saddle
+    g.drawImage(so, snap(bx + 26 - so.width / SQ / 2), snap(fy - 19.5 - so.height / SQ + bob), so.width / SQ, so.height / SQ);
+    line(31, fy - 21.5 + bob, 36, fy - 20, '#3a3644', 2.4); line(36, fy - 20, 42, fy - 19.5, '#3a3644', 2.2); // her arm round his waist, behind him
+    // Santa: near leg, his body, his arm to the handlebar, then her hand on his belly
+    leg(45, 47, 0, false, SUIT, BOOT);
+    P(45.5, fy - 21 - bob, SUIT, 6, 4);
+    g.drawImage(sa, snap(bx + 46 - sa.width / SQ / 2), snap(fy - 18.5 - sa.height / SQ - bob), sa.width / SQ, sa.height / SQ);
+    line(52, fy - 26 - bob, 57.5, fy - 24.5, '#d6213a', 2.6); P(58, fy - 24.5, '#f4f1ea', 2.2); // his white glove on the bar
+    P(50, fy - 19.6 - bob, '#3a3644', 1.6, 1.8); P(51.4, fy - 19.6 - bob, '#f5c3a4', 1.8); // her sleeve and hand on his belly
   }
 
-  /** Both climb onto the tandem. */
+  /** Both hop onto the parked tandem: Santa to the front saddle, Sophie to the back one. */
   async mountBike() {
-    audio.sfx('boing'); audio.sfx('poof'); audio.sfx('sparkle'); fx.shake(4, 0.2);
+    const front = BIKE_X + 30; // where Santa stands while riding (the bike is drawn 30 to his left)
+    this.sophie.follow = false;
+    await Promise.all([this.santaHop(front, { up: 16, ms: 520 }), wait(120).then(() => this.sophieHop(front - GAP, { up: 13, ms: 480 }))]);
+    audio.sfx('poof'); audio.sfx('sparkle'); fx.shake(4, 0.2);
+    this.sophie.follow = true;
     this.bike = true;
     this.parkedBike = null;
     state.street.bike = true;
@@ -696,7 +753,9 @@ class StreetScene {
       const off = onFrame((dt) => {
         if (this.bike && s.x >= BERLIN_X) { this.dismountBike(); pad.icon.textContent = '🚶🏻‍♀️'; }
         const top = this.bike ? BIKE : speed;
-        v += ((pad.held ? top : 0) - v) * Math.min(1, dt * (this.bike ? 4 : 12));
+        const want = pad.held ? top : pad.backHeld && s.x > START_X + 2 ? -top * 0.8 : 0;
+        v += (want - v) * Math.min(1, dt * (this.bike ? 4 : 12));
+        if (v < 0 && s.x <= START_X + 2) v = 0;
         this.crank += v * dt * 0.22;
         const d = x - s.x;
         if (d <= Math.max(0.2, v * dt)) {
@@ -709,12 +768,15 @@ class StreetScene {
           resolve();
           return;
         }
-        if (pad.held) { idle = 0; s.pose = 'walk'; s.look = 1; } else {
+        if (pad.held) { idle = 0; s.pose = 'walk'; s.look = 1; this.sophie.look = 1; } else if (pad.backHeld && v < -1) {
+          idle = 0; s.pose = 'walk'; s.look = -1; this.sophie.look = -1; // back the way they came: she leads
+        } else {
           idle += dt;
-          s.pose = v > 8 ? 'walk' : idle > 3 ? 'wave' : 'stand';
+          s.pose = Math.abs(v) > 8 ? 'walk' : idle > 3 ? 'wave' : 'stand';
           if (idle > 1) s.look = -1;
+          if (v >= 0) this.sophie.look = 1;
         }
-        if (v > 1) s.x += v * dt;
+        if (Math.abs(v) > 1) s.x = Math.max(START_X, s.x + v * dt);
       });
       this.stopWalk = off;
     });
@@ -821,7 +883,8 @@ class StreetScene {
     this.sophie.x = idx === 0 ? -30 : this.santa.x - GAP;
     this.sophie.follow = idx !== 0;
     this.bike = Boolean(state.street.bike) && idx >= 1 && this.santa.x < BERLIN_X;
-    if (state.street.bike && !this.bike && idx >= 1) this.parkedBike = BERLIN_X - 30;
+    if (!state.street.bike) this.parkedBike = BIKE_X; // waiting for the bonus question
+    else if (!this.bike && idx >= 1) this.parkedBike = BERLIN_X - 30;
   }
 
   destroy() {
@@ -844,13 +907,32 @@ export const street = (root, app) => {
   async function run() {
     const start = state.street.idx || 0;
     scene.restoreProgress(start);
-    scene.pad.show(); // the walk button is there from the start
-    await wait(500); check();
-    if (start === 0) { await scene.sophieJoins(); check(); }
+    if (start === 0) {
+      // the box (and its walk button) only comes up once she has walked in: before that it would do nothing
+      dialog.el.classList.add('away');
+      await wait(500); check();
+      await scene.sophieJoins(); check();
+      scene.pad.show();
+      dialog.el.classList.remove('away');
+      audio.sfx('pop');
+    } else {
+      scene.pad.show();
+      await wait(500); check();
+    }
     for (let i = start; i < ITEM_X.length; i++) {
       const gift = (C.gifts || [])[i] || {};
       const n = i + 1;
       dialog.hide();
+      if (i === 1 && !state.street.bike) {
+        // the bonus stop: they walk up to a tandem; get the question right and the rest of Copenhagen is by bike
+        await scene.walkTo(BIKE_X - 44, STROLL); check();
+        scene.santa.look = 1;
+        await dialog.say('BONUS_INTRO', undefined, 'happy', { auto: true }); check();
+        dialog.hide();
+        await runQuiz(root, { bonus: true, isDead: () => dead }); check();
+        await scene.mountBike(); check();
+        dialog.hide();
+      }
       if (i === ITEM_X.length - 1) audio.finalLap(true);
       await scene.walkTo(ITEM_X[i] - 44, STROLL); check();
       scene.santa.look = 1;
@@ -866,14 +948,14 @@ export const street = (root, app) => {
         dialog.mood('mad');
         await crashZoom(root, scene.wrap, scene.santaFace()); check();
         await scene.stomp(); check();
-        await dialog.say(`GIFT_${n}_MAD`, gift.madLine, 'mad');
+        await dialog.say(`GIFT_${n}_MAD`, gift.madLine, 'mad', { auto: true });
         dialog.hide();
         await runQuiz(root, { onMad: () => { audio.sfx('steam'); }, onCalm: () => scene.mad(false), isDead: () => dead });
         check();
         scene.mad(false);
         dialog.mood('happy');
       } else {
-        await dialog.say(`GIFT_${n}_NO`, gift.noLine, 'normal');
+        await dialog.say(`GIFT_${n}_NO`, gift.noLine, 'normal', { auto: true });
       }
       check();
       scene.poof(i);
@@ -881,13 +963,6 @@ export const street = (root, app) => {
       state.street.idx = n;
       save();
       await wait(450); check();
-      if (i === 0 && !state.street.bike) {
-        // bonus question: get it right and the rest of Copenhagen is done on a tandem
-        await dialog.say('BONUS_INTRO', undefined, 'happy'); check();
-        dialog.hide();
-        await runQuiz(root, { bonus: true, isDead: () => dead }); check();
-        await scene.mountBike(); check();
-      }
     }
     dialog.hide();
     await scene.walkTo(PLAN.ride.from - 42, STROLL); check();

@@ -667,14 +667,17 @@ export const madrid = santaBubbleScreen('MADRID', {
     root.appendChild(tiles);
     addCrew(root, 'crew-madrid', { grid: 40, scale: 3, pose: 'jump', mood: 'cool', fps: 4 });
     if (dir >= 0) {
-      audio.sfx('fanfare');
-      fx.shake(10, 0.5);
-      fx.burst({ y: root.clientHeight * 0.6, n: 60, kinds: ['confetti', 'star'], speed: 600, up: 0.5 });
-      // the song comes in after the fanfare: build up, then blow up right on its first beat
-      const cfg = ((C.audio || {}).screens || {})['14'] || {};
-      const drop = (cfg.delay ?? 2.2) * 1000;
+      // the plane's zoom was the build-up: everything blows up on the cut, together with the song's first beat
+      const drop = 0;
       const flash = h('div', 'flash', root);
-      ctx.timers.push(setTimeout(() => { audio.sfx('riser'); root.classList.add('building'); }, Math.max(0, drop - 1000)));
+      root.animate([{ transform: 'scale(1.18)', filter: 'brightness(1.8) saturate(1.4)' }, { transform: 'scale(.97)', offset: 0.55 }, { transform: 'scale(1)', filter: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.9,.3,1)' });
+      ctx.timers.push(setTimeout(() => { // aftershock
+        audio.sfx('fanfare'); audio.sfx('boom', { pitch: 1.4 }); fx.shake(12, 0.4);
+        const w = root.clientWidth, hh = root.clientHeight;
+        shock(root, w / 2, hh * 0.45, '#ffffff');
+        fx.burst({ x: w / 2, y: hh * 0.45, n: 60, kinds: ['star', 'pinkheart', 'confetti'], speed: 800, up: 0.4, gravity: 600, life: 2.6 });
+        [0, 140, 280, 420].forEach((t, k) => setTimeout(() => fx.firework(w * (0.15 + 0.23 * k), hh * (0.12 + 0.06 * (k % 2))), t));
+      }, 520));
       ctx.timers.push(setTimeout(() => {
         root.classList.remove('building');
         audio.sfx('boom');

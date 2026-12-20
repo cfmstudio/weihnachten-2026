@@ -79,6 +79,28 @@ export const PLACES = [
     k.R(19, 27, 7, 4, '#2a1d16'); k.R(25, 30, 3, 3, '#2a1d16'); k.R(26, 32, 1, 2, '#2a1d16'); k.R(19, 23, 1, 4, '#2a1d16'); k.R(25, 23, 1, 4, '#2a1d16'); // goat in the window
     k.door(49, '#23201d', 10, 24);
   } },
+  { id: 'heartstring', w: 104, draw(k) { // open-air stage, hearts and trance
+    k.R(0, 86, 104, 86, '#130d2a'); k.R(0, 88, 104, 3, '#5a6680'); [0, 100].forEach((dx) => { k.R(dx, 88, 4, 88, '#5a6680'); for (let u = 84; u > 4; u -= 6) k.R(dx, u, 4, 1, '#2c3550'); }); k.R(0, 91, 104, 3, SNOW);
+    k.sign('DJ HEARTSTRING', 82, { size: 6, color: '#ff9fd0' });
+    k.R(22, 34, 60, 12, '#2a1f55'); k.R(22, 35, 60, 1, '#ff5fa8'); k.R(34, 38, 14, 3, '#c9d2e6'); k.R(56, 38, 14, 3, '#c9d2e6');
+    [['#2a1d16', 40], ['#d9b25e', 61]].forEach(([hair, dx]) => { k.R(dx, 50, 5, 5, '#f0bf9a'); k.R(dx - 0.5, 52, 6, 3, hair); k.R(dx - 1, 45, 7, 7, '#f4f1ea'); });
+    [6, 86].forEach((dx) => { k.R(dx, 40, 12, 28, '#0c0c14'); k.disc(dx + 6, 33, 4, '#2f3648'); k.disc(dx + 6, 21, 4, '#2f3648'); });
+    k.R(0, 22, 104, 22, '#1d1440');
+  }, anim(g, x, gy, t) {
+    const beat = (t * 2.3) % 1, cols = ['#ff5fa8', '#7af4ff', '#b48cff', '#ffe27a'];
+    for (let i = 0; i < 6; i++) { // lasers
+      const a = Math.sin(t * 1.3 + i * 1.1) * 0.75; g.fillStyle = cols[i % 4]; g.globalAlpha = 0.75;
+      for (let d = 0; d < 30; d += 1.2) g.fillRect(x + 22 + i * 12 + Math.sin(a) * d, gy - 70 + Math.cos(a) * d, 0.8, 0.8);
+    }
+    g.globalAlpha = 1;
+    const s = 1.1 + (1 - beat) * 0.5, H = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000']; g.fillStyle = '#ff3f7e';
+    H.forEach((r, j) => [...r].forEach((b, i) => { if (b === '1') g.fillRect(x + 52 + (i - 3.5) * 1.8 * s, gy - 61 + (j - 3) * 1.8 * s, 1.8 * s + 0.3, 1.8 * s + 0.3); }));
+    for (let i = 0; i < 17; i++) { // crowd
+      const up = Math.abs(Math.sin(t * 7.2 + i * 1.7)) * 3, cx = x + 2 + i * 6; g.fillStyle = ['#2a1f55', '#3d2a6e', '#1d1440'][i % 3];
+      g.fillRect(cx, gy - 13 - up, 5, 13 + up); g.fillStyle = ['#6b4128', '#e6cf90', '#2a1d16', '#b5573b'][i % 4]; g.fillRect(cx + 0.5, gy - 17 - up, 4, 4.5);
+      if (i % 3 === 0) { g.fillStyle = '#f0bf9a'; g.fillRect(cx - 0.5, gy - 21 - up, 1.2, 6); g.fillRect(cx + 4.5, gy - 21 - up, 1.2, 6); }
+    }
+  } },
   { id: 'andersen', w: 64, draw(k) { // Antwerpengade, Nordhavn: new red-brick block, big bakery windows
     k.body('#b4553d', 82); k.brick('#cc7258', 80, 36); k.snow(82); rows(k, 76, 2, [6, 27, 48], { frame: '#d9d2c2', h: 11 }); k.R(0, 46, 64, 46, '#3b3a38');
     k.sign('ANDERSEN', 44, { size: 6, color: '#ffffff' }); k.sign('& MAILLARD', 37, { size: 4, color: '#d6c3a4' });
@@ -174,16 +196,41 @@ export const PLACES = [
     // Chris's building
     k.R(0, 104, 62, 104, '#e9e2d4'); k.R(60, 104, 2, 104, '#c9c0ae'); k.R(-1, 106, 64, 3, '#d9d2c2'); k.snow(106, -1, 64);
     [[4, 98], [32, 98], [4, 78], [32, 78], [4, 36], [32, 36]].forEach(([dx, u]) => { k.R(dx, u, 24, 16, '#b8c2c8'); k.R(dx + 1, u - 1, 22, 14, k.rand() < 0.6 ? LIT : '#2b3448'); k.R(dx + 12, u - 1, 0.8, 14, '#b8c2c8'); });
-    k.R(3, 59, 56, 22, '#b8c2c8'); k.R(4, 58, 54, 20, '#ffe2a8'); k.R(31, 58, 0.8, 20, '#b8c2c8');
-    k.R(5, 41, 52, 3, '#c9ccd2'); k.R(18, 47, 10, 5, '#3a3f4a'); k.R(17, 47, 12, 1, '#5a606c'); k.R(19, 45, 0.6, 3, '#8a93a6');
-    k.R(10, 52, 4, 5, '#f0bf9a'); k.R(10, 54, 4, 2.4, '#efe0b0'); k.R(9, 47, 6, 5, '#1f1f27'); // Chris
-    k.R(38, 52, 4, 5, '#f0bf9a'); k.R(37, 53.5, 6, 6, '#6d4732'); k.R(37.5, 47, 5, 5, '#2c2936'); // Sophie
-    [[34, 44.5], [46, 44.5]].forEach(([dx, u]) => { k.R(dx, u, 6, 2.5, '#ffffff'); k.R(dx + 1, u - 0.6, 4, 1, '#e0a25a'); k.R(dx + 1, u + 1.2, 1.5, 1, '#f6d36a'); });
-    k.disc(31, 62, 2.4, '#ff3f7e'); k.R(28.7, 60, 4.6, 2, '#ff3f7e');
+    // the kitchen window, one floor up: warm wall, tiles, a shelf, the hood and a lamp (people and food move: see anim)
+    k.R(2, 62, 58, 25, '#b8c2c8'); k.R(3, 61, 56, 23, '#ffd59a');
+    for (let i = 3; i < 59; i += 3) k.R(i, 52, 0.4, 6, '#f2c486'); k.R(3, 52, 56, 0.4, '#f2c486'); k.R(3, 49, 56, 0.4, '#f2c486');
+    k.R(28, 57.5, 13, 1, '#8a5a34'); [[29, '#e8f1f4', 3], [31.6, '#c9e3c0', 3.6], [34.2, '#f6d36a', 2.6], [37, '#e8f1f4', 3.2]].forEach(([dx, c, hh]) => { k.R(dx, 57.5 + hh, 2, hh, c); k.R(dx, 57.5 + hh + 0.6, 2, 0.6, '#8a93a6'); });
+    k.R(52, 61, 3, 2, '#c77b4a'); [[51, 5], [52.6, 7], [54.2, 4.5], [55.4, 6]].forEach(([dx, l]) => { k.R(dx, 59, 0.9, l, '#3f9a5a'); k.R(dx - 0.4, 59 - l + 1, 1.6, 1, '#5fbf78'); });
+    k.R(11, 61, 15, 3, '#9aa3ad'); k.R(13, 58, 11, 2, '#b8c0c8'); k.R(13, 56, 11, 0.5, '#6e7680');
+    k.R(45.6, 61, 0.5, 4, '#3a3f4a'); k.R(43, 57, 5.5, 2, '#2c4a6e'); k.R(44, 55, 3.5, 1, '#fff3b0');
+    k.R(2, 38, 58, 1.5, '#d9d2c2');
     k.door(24, '#3a3f4a', 12, 28); k.R(26, 30, 8, 1, '#ffffff'); k.sign('28', 33, { size: 4, color: '#3a3f4a', dx: 27 });
   }, anim(g, x, gy, t) {
     const R = (dx, u, w, h, c) => { g.fillStyle = c; g.fillRect(x + dx, gy - u, w, h); };
-    for (let i = 0; i < 3; i++) { const u = (t * 0.8 + i * 0.33) % 1; R(21 + i * 2 + Math.sin(u * 7 + i) * 1.2, 54 + u * 6, 1, 1.6, 'rgba(255,255,255,0.8)'); } // ramen steam
+    const L = (x0, u0, x1, u1, c, w = 1) => { const n = Math.ceil(Math.hypot(x1 - x0, u1 - u0) * 2); for (let i = 0; i <= n; i++) R(x0 + ((x1 - x0) * i) / n - w / 2, u0 + ((u1 - u0) * i) / n + w / 2, w, w, c); };
+    // Chris at the stove, stirring
+    const st = t * 4.5, hx = 17.5 + Math.cos(st) * 1.6, hu = 51.5 + Math.sin(st) * 0.4;
+    R(6, 52, 7, 8, '#1f1f27'); R(7, 57, 5, 5, '#f0bf9a'); R(7, 57.6, 5, 1.8, '#efe0b0'); R(6.6, 56.4, 1, 1.6, '#efe0b0'); R(10.6, 54.6, 0.8, 0.8, '#2a1d16'); R(10.4, 52.8, 1.2, 0.5, '#b5573b');
+    L(12, 51, hx, hu, '#1f1f27', 1.6); R(hx - 0.6, hu + 0.6, 1.4, 1.4, '#f0bf9a'); L(hx, hu, hx + 0.4, hu - 3.6, '#c9ccd2', 0.7); // ladle into the pot
+    // Sophie at the counter, lifting noodles into the bowls
+    const lift = (t * 0.9) % 1, cu = 51 + Math.sin(lift * Math.PI) * 2.4, cx = 41 + lift * 4;
+    R(29.2, 58, 6.6, 9, '#6d4732'); R(29.6, 52, 6.4, 8, '#2c2936'); R(30.4, 52.4, 1.6, 1.4, '#f4f1ea'); R(30, 57, 4.6, 4.6, '#f0bf9a'); R(30, 57.6, 4.6, 1.4, '#6d4732'); R(33.4, 54.8, 0.8, 0.8, '#2a1d16'); R(33, 53, 1.2, 0.5, '#c24a5a'); R(29.2, 54.5, 0.9, 0.9, '#f6c64a');
+    L(35.5, 51, cx, cu, '#2c2936', 1.6); R(cx - 0.6, cu + 0.6, 1.4, 1.4, '#f0bf9a');
+    L(cx, cu, cx + 3.4, cu - 0.6, '#c78b4a', 0.5); L(cx, cu + 0.6, cx + 3.4, cu - 0.2, '#c78b4a', 0.5); // chopsticks
+    for (let i = 0; i < 3; i++) L(cx + 2.2 + i * 0.5, cu - 0.4, cx + 2 + i * 0.6 + Math.sin(t * 6 + i) * 0.3, cu - 2.4 - i * 0.3, '#f6d36a', 0.4); // noodles
+    // counter, stove and cupboards in front of them
+    R(3, 47, 56, 1.4, '#eae3d6'); R(3, 45.6, 56, 6.6, '#b98752'); [8, 30, 40, 50].forEach((dx) => R(dx, 43.5, 2.4, 0.6, '#f3ead8')); R(3, 45.6, 56, 0.4, '#8a5a34');
+    R(12, 45.6, 12, 6.6, '#4a4f5a'); R(14, 44, 8, 3, '#1c1f26'); R(14.5, 43.4, 7, 1, (t * 3) % 1 < 0.5 ? '#ff8a3c' : '#e86a2c');
+    for (let i = 0; i < 5; i++) R(13.6 + i * 2, 47.6, 1, 0.8, (Math.floor(t * 9) + i) % 3 ? '#5fb7ff' : '#ffb347'); // flames
+    R(13.4, 52.4, 10.2, 4.8, '#3a3f4a'); R(13, 52.8, 11, 1, '#6e7680'); R(11.6, 51.6, 1.6, 1, '#3a3f4a'); R(23.8, 51.6, 1.6, 1, '#3a3f4a'); R(14.4, 50.4, 8.2, 0.6, '#5a606c');
+    for (let i = 0; i < 4; i++) R(14.6 + ((t * 5 + i * 2.3) % 7.6), 52.9 + ((t * 3 + i) % 1 < 0.5 ? 0.5 : 0), 0.8, 0.8, '#fff3d6'); // bubbling
+    for (let i = 0; i < 6; i++) { const q = (t * 0.45 + i / 6) % 1; g.globalAlpha = 0.75 * (1 - q); R(16 + Math.sin(q * 6 + i) * 2 + i * 0.6, 54 + q * 8, 2.4 - q, 2.4 - q, '#ffffff'); } g.globalAlpha = 1; // steam
+    [40, 48].forEach((dx, b) => { // the two bowls
+      R(dx, 50, 7, 2.6, '#ffffff'); R(dx + 0.6, 47.6, 5.8, 1, '#ffffff'); R(dx, 48.8, 7, 0.6, '#c8202f'); R(dx + 0.4, 50.4, 6.2, 0.8, '#e0a25a');
+      R(dx + 1, 51.2, 1.8, 1.3, '#ffffff'); R(dx + 1.5, 50.8, 0.9, 0.7, '#f6b93b'); R(dx + 4.8, 52.2, 1.3, 2.2, '#1f3a2a'); R(dx + 3, 50.9, 0.6, 0.5, '#7ac74f'); R(dx + 3.8, 51.1, 0.6, 0.5, '#7ac74f');
+      if (b === 1 && lift > 0.55) { const f = (lift - 0.55) / 0.45; R(dx + 2 + f, 52 - f * 1.2, 0.5, 0.5, '#7ac74f'); } // spring onion falling in
+    });
+    const hq = (t % 5) / 5; if (hq < 0.35) { const u = 58 + hq * 14, a = 1 - hq / 0.35; g.globalAlpha = a; [[0, 0], [2, 0], [-0.5, -1], [1, -1], [2.5, -1], [0.5, -2], [1.5, -2], [1, -3]].forEach(([ox, ou]) => R(23 + ox, u + ou, 1, 1, '#ff5c8a')); g.globalAlpha = 1; } // a little heart between them
     const s = 62 + ((t * 26) % 220) - 60; // S-train behind the pitches
     if (s > 62 && s < 168) { R(Math.max(62, s), 31, Math.min(46, 168 - s, s + 46 - 62), 6, '#c8202f'); for (let i = 2; i < 44; i += 5) if (s + i > 62 && s + i < 166) R(s + i, 29.5, 3, 2.4, '#ffe9a6'); }
   } },
@@ -274,12 +321,52 @@ export const PLACES = [
     k.R(6, 14, 5, 4, '#e2334d'); k.R(13, 13, 4, 3, '#3a6ea5'); k.R(19, 14, 6, 3, '#d9b25e'); k.R(38, 15, 3, 5, '#d8cfc0'); k.R(43, 15, 3, 5, '#7a4a3a'); k.R(48, 14, 6, 4, '#f4efe6'); k.R(70, 15, 4, 4, '#c98f3f'); k.R(76, 14, 2, 6, '#8e1730'); k.R(80, 13, 6, 5, '#2f8f57');
     [[44, 8], [86, 9]].forEach(([dx]) => { k.R(dx, 36, 1, 8, '#6e4520'); for (let i = 0; i < 6; i++) k.R(dx - i * 1.4 + 0.5, 35 - i * 3.6, i * 2.8 + 1, 3, i % 2 ? '#2c8d57' : '#1d6b42'); k.R(dx - 0.5, 38, 2, 2, '#ffd25a'); });
   }, anim(g, x, gy, t) { for (let i = 1; i < 96; i += 4) { const u = 52 - Math.sin((i / 96) * Math.PI) * 6; g.fillStyle = (i + Math.floor(t * 3)) % 3 ? '#ffe9a6' : '#ffb84a'; g.fillRect(x + i, gy - u + 0.6, 1.2, 1.2); } } },
-  { id: 'julebryg', w: 56, draw(k) { // a slightly shady bodega: brown, smoky, J-Day beer on tap
-    k.body('#5e4632', 72); k.snow(72); rows(k, 66, 1, [6, 24, 42], { frame: '#3e2e20', h: 10 }); k.R(0, 50, 56, 50, '#2e1f14');
-    k.sign('BODEGA', 49, { size: 6, color: '#ffcf4a' }); k.R(10, 40.5, 36, 6, '#123a9e'); k.sign('JULEBRYG', 40.3, { size: 4, color: '#ffffff' }); k.shop(4, 36, 32, 28, '#d9893a', '#1d140c'); for (let i = 4; i < 36; i += 4) k.R(i, 36, 0.8, 9, '#a8652a');
-    k.R(6, 26, 10, 14, '#0c2c96'); k.R(6.5, 25.5, 9, 13, '#123a9e'); k.R(9, 20, 4, 4, '#ffffff'); k.R(10, 18, 2, 3, '#ffffff'); k.R(9.6, 22.6, 2.8, 2, '#ffd8b0'); k.R(9.2, 23.4, 3.6, 1.6, '#e2334d'); for (let i = 0; i < 6; i++) k.R(7 + i * 1.5, 14 - (i % 2), 0.7, 0.7, '#ffffff');
-    k.R(20, 20, 3, 6, '#f2b531'); k.R(20, 20, 3, 1, '#fff6d8'); k.R(26, 20, 3, 6, '#f2b531'); k.R(26, 20, 3, 1, '#fff6d8'); k.person(30, '#8a8a8a', '#3a4a5a', 8); k.R(4, 9, 32, 1.5, '#1d140c'); k.door(42, '#3e2e20', 9, 24);
-  }, anim(g, x, gy, t) { g.fillStyle = 'rgba(200,200,210,0.35)'; for (let i = 0; i < 4; i++) { const u = (t * 0.25 + i * 0.25) % 1; g.fillRect(x + 31 + Math.sin(u * 5 + i) * 3, gy - 22 - u * 14, 3 + u * 4, 1.5); } } },
+  { id: 'julebryg', w: 86, draw(k) { // a random dodgy bar next to Kødbyen (the Meatpacking District), all blue for J-Dag
+    const BLUE = '#0b3fa8', BLUE2 = '#2a62d8';
+    // Kødbyen: white tiles, the red sign, roller doors
+    k.R(0, 44, 30, 44, '#eceae4'); for (let u = 44; u > 0; u -= 3) k.R(0, u, 30, 0.4, '#d3cec3'); for (let i = 0; i < 30; i += 5) k.R(i, 44, 0.4, 44, '#d3cec3');
+    k.R(-1, 46, 32, 2.5, SNOW); k.R(0, 41, 30, 7, '#ffffff'); k.R(0, 34.6, 30, 0.6, '#c8202f'); k.sign('KØDBYEN', 40.5, { size: 4, color: '#c8202f', dx: 1 });
+    [2, 16].forEach((dx) => { k.R(dx, 24, 12, 24, '#8f99a3'); for (let u = 23; u > 0; u -= 2) k.R(dx, u, 12, 0.5, '#76808a'); });
+    // the bar: dingy, low, one floor of flats on top
+    k.R(30, 66, 56, 66, '#3a3630'); k.R(84, 66, 2, 66, 'rgba(0,0,0,0.25)'); k.snow(66, 29, 58);
+    [[34, 62], [50, 62], [66, 62]].forEach(([dx, u], i) => { k.R(dx, u, 11, 10, '#25221d'); k.R(dx + 1, u - 1, 9, 8, i === 1 ? '#2b3448' : LIT); k.R(dx + 5, u - 1, 0.6, 8, '#25221d'); k.R(dx - 0.5, u - 10, 12, 1, SNOW); });
+    // the giant J-Dag can on the roof
+    k.R(48, 88, 18, 22, BLUE); k.R(48, 88, 18, 2, '#c9d2e6'); k.R(49, 89.5, 16, 1, '#e8eef8'); k.R(64, 86, 2, 20, '#082f80'); k.R(48.6, 86, 1.4, 20, BLUE2);
+    k.sign('JULE', 83, { size: 4, color: '#ffffff', dx: 49 }); k.sign('BRYG', 77, { size: 4, color: '#ffffff', dx: 49 });
+    k.R(53, 71.5, 8, 3, '#1f8a4a'); k.R(54, 71, 6, 2, '#2fb35f'); k.R(56.4, 72.4, 1.2, 1.2, '#ffe27a'); // the green Tuborg badge
+    [[50, 86.5], [61, 84], [52, 74], [62, 70.5]].forEach(([dx, u]) => { k.R(dx, u, 1.6, 0.5, '#ffffff'); k.R(dx + 0.55, u + 0.55, 0.5, 1.6, '#ffffff'); });
+    k.R(47, 67, 20, 1.5, '#5f616f');
+    // the J-DAG banner
+    k.R(30, 50, 56, 13, BLUE); k.R(30, 50, 56, 1, '#ffffff'); k.R(30, 38, 56, 1, '#ffffff');
+    k.sign('J-DAG', 48.5, { size: 8, color: '#ffffff', dx: 37 }); [[33, 46], [78.5, 46], [80, 42.5]].forEach(([dx, u]) => { k.R(dx, u, 3, 0.8, '#ffffff'); k.R(dx + 1.1, u + 1.1, 0.8, 3, '#ffffff'); });
+    for (let i = 0; i < 9; i++) { const dx = 32 + i * 6, u = 39.6 + (i % 2) * 0.8; k.R(dx, u, 1.4, 0.4, '#bcd3ff'); k.R(dx + 0.5, u + 0.5, 0.4, 1.4, '#bcd3ff'); }
+    // window with the crowd (they move: see anim), door, chalkboard
+    k.shop(33, 35, 31, 25, '#f0a347', '#17120d'); k.R(33, 13, 31, 3, '#6b4128'); k.R(33, 13, 31, 0.6, '#9a6a3c');
+    k.door(70, '#2a2620', 10, 26); k.R(69.5, 32, 11, 4, '#c8202f'); k.sign('ÅBEN', 31.4, { size: 4, color: '#ffe2ec', dx: 70.3, font: 'Pixelify Sans' });
+    k.R(25, 11, 7, 11, '#2a2a2a'); k.R(25.6, 10.4, 5.8, 9.6, '#3d4a3d'); k.R(26.2, 9, 4.6, 1.4, BLUE); k.R(27, 7, 3, 3.5, '#f2b531'); k.R(27, 7, 3, 0.8, '#fff6d8'); k.R(26.6, 2.8, 3.8, 0.5, '#ffffff'); k.R(24.6, 0.4, 0.8, 1.6, '#2a2a2a'); k.R(31.6, 0.4, 0.8, 1.6, '#2a2a2a');
+  }, anim(g, x, gy, t) {
+    const R = (dx, u, w, h, c) => { g.fillStyle = c; g.fillRect(x + dx, gy - u, w, h); };
+    const hat = (dx, u, lean) => { R(dx - 0.4, u, 5.2, 1.2, '#ffffff'); R(dx + 0.4, u + 2, 3.6, 2, '#0b3fa8'); R(dx + 1.2 + lean, u + 3.6, 2.2, 1.8, '#0b3fa8'); R(dx + 2.4 + lean * 2, u + 4.4, 1.6, 1.6, '#ffffff'); };
+    // the crowd inside, hats on, glasses up now and then
+    [[36, 0], [42, 1.3], [49, 2.1], [56, 0.7]].forEach(([dx, ph], i) => {
+      const up = Math.sin(t * 2.2 + ph * 2) > 0.55, bob = Math.round(Math.sin(t * 3 + ph * 3)) * 0.4;
+      R(dx, 22 + bob, 5, 8, ['#1f1f27', '#7a2f9a', '#2c4a6e', '#3a3a48'][i]); R(dx + 0.5, 26 + bob, 4, 4, '#f0bf9a'); hat(dx, 27.2 + bob, i % 2 ? 0.6 : -0.6);
+      R(dx + (i % 2 ? 4.4 : -1.4), (up ? 28 : 22) + bob, 2, 3.2, '#f2b531'); R(dx + (i % 2 ? 4.4 : -1.4), (up ? 28 : 22) + bob, 2, 0.8, '#fff6d8');
+    });
+    // blue and white lights along the banner
+    for (let i = 0; i < 14; i++) R(31 + i * 4, 37.4 + (i % 2) * 0.6, 1, 1, (Math.floor(t * 3) + i) % 2 ? '#7fb0ff' : '#ffffff');
+    // the neon BAR sign, with one letter that keeps dropping out
+    R(80.5, 64, 5.5, 17, '#17121f');
+    ['B', 'A', 'R'].forEach((c, i) => { const on = !(i === 1 && Math.sin(t * 13) > 0.6 && Math.sin(t * 1.7) > 0); g.fillStyle = on ? '#ff4fa3' : '#4a2038'; g.font = '4px "Press Start 2P"'; g.textBaseline = 'top'; g.fillText(c, x + 81.3, gy - 62.5 + i * 5.5); });
+    // two guys outside in blue nisse hats with their Julebryg, one smoking
+    [[64, '#1f1f27', '#e6cf90'], [81, '#5b2a6e', '#2a1d16']].forEach(([dx, top, hair], i) => {
+      const sip = (t * 0.5 + i * 0.5) % 2 < 0.35;
+      R(dx, 12, 5, 9, top); R(dx + 0.5, 16, 4, 4, '#f0bf9a'); R(dx + 0.5, 16.6, 4, 1, hair); hat(dx, 17.2, i ? 0.6 : -0.6);
+      R(dx + 0.8, 3, 1.5, 3, '#2b2b34'); R(dx + 2.8, 3, 1.5, 3, '#2b2b34');
+      R(dx + (i ? -1.6 : 5), sip ? 15.6 : 9, 2, 3, '#f2b531'); R(dx + (i ? -1.6 : 5), sip ? 15.6 : 9, 2, 0.7, '#fff6d8');
+    });
+    g.fillStyle = 'rgba(200,200,210,0.35)'; for (let i = 0; i < 4; i++) { const u = (t * 0.25 + i * 0.25) % 1; g.fillRect(x + 80 + Math.sin(u * 5 + i) * 3, gy - 15 - u * 12, 3 + u * 4, 1.5); }
+  } },
   { id: 'anden', w: 84, draw(k) { // the club under the candy-coloured Palads cinema
     const C = ['#f7a8c4', '#9fd3ee', '#fbe08a', '#b9a3e0', '#a8dcb5', '#f7b98a'];
     k.body('#f7a8c4', 92); for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) k.R(i * 14, 92 - r * 12, 14, 12, C[(i + r * 2) % 6]);
@@ -289,28 +376,6 @@ export const PLACES = [
     k.R(26, 26, 32, 26, '#3a0f3f'); for (let i = 0; i < 6; i++) k.R(28 + i * 1.5, 22 - i * 3.6, 28 - i * 3, 3, i % 2 ? '#8a1f7a' : '#b62f8f');
     k.person(9, '#2a1d16', '#3a3a48'); k.person(17, '#e6cf90', '#1f1f27'); k.person(66, '#8a3a24', '#5b2a6e'); k.person(73, '#2a1d16', '#1f1f27');
   }, anim(g, x, gy, t) { const b = (t * 2.2) % 1; g.fillStyle = `rgba(255,60,190,${0.5 * (1 - b)})`; g.fillRect(x + 26, gy - 26, 32, 26); } },
-  { id: 'heartstring', w: 104, draw(k) { // open-air stage, hearts and trance
-    k.R(0, 86, 104, 86, '#130d2a'); k.R(0, 88, 104, 3, '#5a6680'); [0, 100].forEach((dx) => { k.R(dx, 88, 4, 88, '#5a6680'); for (let u = 84; u > 4; u -= 6) k.R(dx, u, 4, 1, '#2c3550'); }); k.R(0, 91, 104, 3, SNOW);
-    k.sign('DJ HEARTSTRING', 82, { size: 6, color: '#ff9fd0' });
-    k.R(22, 34, 60, 12, '#2a1f55'); k.R(22, 35, 60, 1, '#ff5fa8'); k.R(34, 38, 14, 3, '#c9d2e6'); k.R(56, 38, 14, 3, '#c9d2e6');
-    [['#2a1d16', 40], ['#d9b25e', 61]].forEach(([hair, dx]) => { k.R(dx, 50, 5, 5, '#f0bf9a'); k.R(dx - 0.5, 52, 6, 3, hair); k.R(dx - 1, 45, 7, 7, '#f4f1ea'); });
-    [6, 86].forEach((dx) => { k.R(dx, 40, 12, 28, '#0c0c14'); k.disc(dx + 6, 33, 4, '#2f3648'); k.disc(dx + 6, 21, 4, '#2f3648'); });
-    k.R(0, 22, 104, 22, '#1d1440');
-  }, anim(g, x, gy, t) {
-    const beat = (t * 2.3) % 1, cols = ['#ff5fa8', '#7af4ff', '#b48cff', '#ffe27a'];
-    for (let i = 0; i < 6; i++) { // lasers
-      const a = Math.sin(t * 1.3 + i * 1.1) * 0.75; g.fillStyle = cols[i % 4]; g.globalAlpha = 0.75;
-      for (let d = 0; d < 30; d += 1.2) g.fillRect(x + 22 + i * 12 + Math.sin(a) * d, gy - 70 + Math.cos(a) * d, 0.8, 0.8);
-    }
-    g.globalAlpha = 1;
-    const s = 1.1 + (1 - beat) * 0.5, H = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000']; g.fillStyle = '#ff3f7e';
-    H.forEach((r, j) => [...r].forEach((b, i) => { if (b === '1') g.fillRect(x + 52 + (i - 3.5) * 1.8 * s, gy - 61 + (j - 3) * 1.8 * s, 1.8 * s + 0.3, 1.8 * s + 0.3); }));
-    for (let i = 0; i < 17; i++) { // crowd
-      const up = Math.abs(Math.sin(t * 7.2 + i * 1.7)) * 3, cx = x + 2 + i * 6; g.fillStyle = ['#2a1f55', '#3d2a6e', '#1d1440'][i % 3];
-      g.fillRect(cx, gy - 13 - up, 5, 13 + up); g.fillStyle = ['#6b4128', '#e6cf90', '#2a1d16', '#b5573b'][i % 4]; g.fillRect(cx + 0.5, gy - 17 - up, 4, 4.5);
-      if (i % 3 === 0) { g.fillStyle = '#f0bf9a'; g.fillRect(cx - 0.5, gy - 21 - up, 1.2, 6); g.fillRect(cx + 4.5, gy - 21 - up, 1.2, 6); }
-    }
-  } },
   { id: 'dolores', w: 62, draw(k) { // Carlsberg Byen, Mission District mood
     k.body('#a65a3c', 84); k.brick('#c27a5a', 82, 36); k.snow(84); k.lights(82); rows(k, 77, 2, [7, 27, 47], { frame: '#e6d3b8', h: 10 });
     k.R(0, 46, 62, 46, '#18403f'); k.sign('DOLORES', 43, { size: 7, color: '#ffb347', bg: '#c22a63' }); k.shop(4, 29, 38, 22, '#ffd08a');
