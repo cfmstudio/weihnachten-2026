@@ -217,7 +217,7 @@ export async function drawVoucher(startIso) {
   if (body == null) y = drawText(g, '[VOUCHER_BODY]', bodySpec, true);
   else {
     const [before, after = ''] = body.split('{DATES}');
-    y = drawText(g, before.replace(/[\s:–-]+$/, ''), bodySpec, false); // the sentence runs straight into the ticket
+    y = drawText(g, before.replace(/[ \t:–-]+$/, '').replace(/\n$/, ''), bodySpec, false); // the sentence runs straight into the ticket
     const tail = after.replace(/^[\s.,!]+$/, '').trim();
     if (tail) y = drawText(g, tail, { ...bodySpec, y: y + 10 }, false);
   }

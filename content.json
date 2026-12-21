@@ -54,7 +54,7 @@
     "WEATHER_RAIN": "",
     "BTN_CONFIRM": "LFG!!!",
     "VOUCHER_TITLE": "",
-    "VOUCHER_BODY": "🇪🇸Madrid🌟\n🛩️für Sophie💗\n\nGrauer Himmel, Regen, Kälte\n🧙🏻‍♂️->🪄\nChurros, Sonne, neue Stadt\n{DATES}",
+    "VOUCHER_BODY": "🇪🇸 Madrid 🌟\n🛩️ für Sophie 💗\n\n\n{DATES}",
     "VOUCHER_SHARE_TEXT": "Yo buch mal jetzt schnell zack zack",
     "BTN_SEND": "Mir schicken :)",
     "VOUCHER_SAVE_HINT": "",
