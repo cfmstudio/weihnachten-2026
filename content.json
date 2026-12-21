@@ -338,7 +338,7 @@
     },
     "title": {
       "x": 540,
-      "y": 250,
+      "y": 190,
       "size": 64,
       "color": "#f6c13b",
       "font": "heading",
@@ -348,7 +348,7 @@
     },
     "body": {
       "x": 540,
-      "y": 400,
+      "y": 320,
       "size": 62,
       "color": "#f8eed6",
       "font": "body",

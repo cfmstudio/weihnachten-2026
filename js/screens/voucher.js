@@ -11,6 +11,7 @@ import { santaFrame, SantaView } from '../santa.js';
 import { avatarFrame } from '../avatars.js';
 import { PAL, canvas, heart, bigSun, gull, bus, laCabra } from '../sprites.js';
 import { madridSkyline } from './story.js';
+import { drawCrewPlane, PLANE_W } from './flight.js';
 import { onFrame, tween } from '../loop.js';
 import { sky, sparkles } from '../scenery.js';
 import { sticker } from '../stickers.js';
@@ -145,6 +146,75 @@ function sceneLife(g, W, H, t, { santa: withSanta = true } = {}) {
   draw(hb, 530 - (hb.width * k) / 2, H - 720 - (hb.height * k) / 2, k);
 }
 
+/** The middle of the voucher: from a grey rain cloud along a dotted route to the Madrid pin, the two of them in the little plane. */
+function routeGeo(W, top) {
+  const a = { x: 220, y: top + 200 }, b = { x: W - 200, y: top + 180 }, c = { x: W / 2, y: top - 60 };
+  const at = (p) => {
+    const q = 1 - p;
+    return {
+      x: q * q * a.x + 2 * q * p * c.x + p * p * b.x,
+      y: q * q * a.y + 2 * q * p * c.y + p * p * b.y,
+      ang: Math.atan2(2 * q * (c.y - a.y) + 2 * p * (b.y - c.y), 2 * q * (c.x - a.x) + 2 * p * (b.x - c.x)),
+    };
+  };
+  return { a, b, at };
+}
+
+function rainCloud(g, cx, cy, t) {
+  const u = 12, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(cx + x * u), Math.round(cy + y * u), Math.round(w * u), Math.round(h * u)); };
+  // falling rain first, under the cloud
+  for (let i = 0; i < 8; i++) {
+    const x = -7.5 + i * 2.1, fall = ((t * 1.5 + i * 0.37) % 1) * 6;
+    g.globalAlpha = 1 - fall / 7;
+    R(x, 3.4 + fall, 0.5, 1.3, '#8cbcf0');
+    g.globalAlpha = 1;
+  }
+  const body = [[-6, -3, 5, 3], [-2, -5, 6, 5], [3, -3, 4, 3], [-9, -1, 18, 4], [-8, -2, 16, 1]];
+  body.forEach(([x, y, w, h]) => R(x - 0.5, y - 0.5, w + 1, h + 1, PAL.ink));
+  body.forEach(([x, y, w, h]) => R(x, y, w, h, '#8d93a6'));
+  R(-2, -5, 6, 1, '#b8bdcc'); R(-6, -3, 5, 1, '#b8bdcc'); R(3, -3, 4, 1, '#b8bdcc'); R(-1, -4, 2, 1, '#cfd3de');
+  R(-9, 2, 18, 1, '#6c7186');
+}
+
+function madridPin(g, cx, cy, t) {
+  const u = 12, bob = Math.round(Math.sin(t * 3) * 1.5) * 4;
+  const R = (x, y, w, h, col, b = bob) => { g.fillStyle = col; g.fillRect(Math.round(cx + x * u), Math.round(cy + y * u + b), Math.round(w * u), Math.round(h * u)); };
+  // shadow on the ground shrinks as the pin bobs up
+  g.fillStyle = 'rgba(20,15,36,0.35)';
+  R(-2.5 + bob / 40, 3.6, 5 - bob / 20, 0.8, 'rgba(20,15,36,0.35)', 0);
+  // the pin: ink outline, the flag's red-yellow-red, a shine on the top left
+  const rows = [[-3, -10, 6], [-5, -9, 10], [-6, -8, 12], [-6, -7, 12], [-6, -6, 12], [-6, -5, 12], [-6, -4, 12], [-5, -3, 10], [-4, -2, 8], [-3, -1, 6], [-2, 0, 4], [-1, 1, 2], [-0.5, 2, 1]];
+  rows.forEach(([x, y, w]) => R(x - 0.5, y - 0.5, w + 1, 1.5, PAL.ink));
+  rows.forEach(([x, y, w]) => R(x, y, w, 1, y >= -7 && y <= -4 ? PAL.gold : PAL.red));
+  R(-4, -9, 2, 1, PAL.red3); R(-5, -6, 1, 1, PAL.gold3);
+}
+
+function drawRoute(g, W, top, t, p) {
+  const { a, b, at } = routeGeo(W, top);
+  rainCloud(g, a.x - 30, a.y - 6, t);
+  madridPin(g, b.x + 14, b.y - 30, t);
+  // dotted route: gold where they have flown, pale ahead
+  const N = 30;
+  for (let i = 2; i < N - 1; i++) {
+    const q = i / N, d = at(q), done = q < p;
+    g.fillStyle = PAL.ink; g.fillRect(Math.round(d.x - 5) + 3, Math.round(d.y - 5) + 3, 10, 10);
+    g.fillStyle = done ? PAL.gold3 : 'rgba(255,243,214,0.55)';
+    g.fillRect(Math.round(d.x - 5), Math.round(d.y - 5), 10, 10);
+  }
+  // the plane, tilted along the route
+  const S = 5, TOP = 16 * S, pc = canvas(PLANE_W * S, 24 * S + TOP), pg = pc.getContext('2d');
+  pg.imageSmoothingEnabled = false;
+  drawCrewPlane(pg, 0, TOP, S, { empty: true, frame: Math.floor(t * 14) % 2, crewMood: 'happy', t, grid: 41, bob: 1.2 });
+  const d = at(p);
+  g.save();
+  g.globalAlpha = Math.max(0, Math.min(1, p / 0.06, (1 - p) / 0.06));
+  g.translate(Math.round(d.x), Math.round(d.y - 40));
+  g.rotate(d.ang * 0.5);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(pc, -pc.width / 2, -pc.height / 2 - 10);
+  g.restore();
+}
+
 /** The two dates in a gold-framed ticket: big crisp pixel letters and a pixel arrow between them. */
 function dateTicket(g, cx, top, parts) {
   const [a, b] = parts || ['[DATES]', ''];
@@ -213,20 +283,29 @@ export async function drawVoucher(startIso) {
   const parts = rangeParts(startIso);
   const body = val('VOUCHER_BODY');
   const bodySpec = V.body || { x: W / 2, y: 620, size: 50, font: 'body' };
-  let y;
+  let y, tail = '';
   if (body == null) y = drawText(g, '[VOUCHER_BODY]', bodySpec, true);
   else {
     const [before, after = ''] = body.split('{DATES}');
-    y = drawText(g, before.replace(/[ \t:–-]+$/, '').replace(/\n$/, ''), bodySpec, false); // the sentence runs straight into the ticket
-    const tail = after.replace(/^[\s.,!]+$/, '').trim();
-    if (tail) y = drawText(g, tail, { ...bodySpec, y: y + 10 }, false);
+    // the first line is the headline, the rest smaller underneath; blank lines before the dates become the route
+    const lines = before.replace(/[\s:–-]+$/, '').split('\n');
+    const head = lines.shift();
+    y = drawText(g, head, { ...bodySpec, size: Math.round(bodySpec.size * 1.5) }, false);
+    const rest = lines.join('\n').trim();
+    if (rest) y = drawText(g, rest, { ...bodySpec, y: y + 4 }, false);
+    tail = after.replace(/^[\s.,!]+$/, '').trim();
   }
-  dateTicket(g, W / 2, y + 36, parts);
+  const routeTop = y + 60;
+  y = routeTop + 320;
+  dateTicket(g, W / 2, y, parts);
+  if (tail) drawText(g, tail, { ...bodySpec, y: y + 160 }, false);
 
   const paint = (ctx, t, opts) => {
     ctx.drawImage(back, 0, 0);
     if (!still) sceneLife(ctx, W, H, t, opts);
     ctx.drawImage(front, 0, 0);
+    // the plane loops from the rain to Madrid; the sent picture catches it just past halfway
+    drawRoute(ctx, W, routeTop, t, (((t - 0.22) * 0.1 + 0.62) % 1 + 1) % 1);
   };
   const cv = canvas(W, H);
   paint(cv.getContext('2d'), 0.22, { santa: false }); // the picture that gets sent: just the two of them

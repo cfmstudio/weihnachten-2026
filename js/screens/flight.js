@@ -45,11 +45,11 @@ const CREW_MOOD = { paris: 'love', ams: 'happy', cph: 'smile', mad: 'cool' };
 const LABELS = { cph: 'MAP_CPH', paris: 'MAP_PARIS', ams: 'MAP_AMS', mad: 'MAP_MAD' };
 
 // ---------- the three-seater: Santa in front, Chris and Sophie on the back seats ----------
-const PLANE_W = 33 + SEATS; // in plane pixels, outline included
+export const PLANE_W = 33 + SEATS; // in plane pixels, outline included
 const SEAT = { sophie: 22, chris: 11.6 }; // seat centres
 
 /** Draw the plane with its passengers; x, y = top left of the plane, S = canvas pixels per plane pixel. */
-function drawCrewPlane(g, x, y, S, { mood = 'normal', frame = 0, empty = false, crew = { sophie: true, chris: true }, crewMood = 'smile', sophieMood = null, t = 0, grid = 33, bob = 0, mirror = false } = {}) {
+export function drawCrewPlane(g, x, y, S, { mood = 'normal', frame = 0, empty = false, crew = { sophie: true, chris: true }, crewMood = 'smile', sophieMood = null, t = 0, grid = 33, bob = 0, mirror = false } = {}) {
   const k = (S * 0.375 * 44) / grid; // canvas pixels per avatar pixel
   ['sophie', 'chris'].forEach((who, i) => {
     if (!crew[who]) return;
