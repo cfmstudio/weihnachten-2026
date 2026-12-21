@@ -1606,3 +1606,9 @@ body { background: transparent; }
 /* the game box keeps one height (room for 5 lines, the longest in the game), so the street never jumps when a line is longer */
 .game-col .dialog { height: 168px; min-height: 0; box-sizing: border-box; }
 .game-col .dlg-text { max-height: 125px; overflow: hidden; }
+
+/* Madrid slideshow: the two of them hop in front of the text box, not behind it */
+.s-hotel .hotel-crew { z-index: 20; }
+
+/* the send button shakes once: "tap me again" */
+.btn.nudge { animation: nudge .12s 4; }

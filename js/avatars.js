@@ -135,8 +135,7 @@ function drawAvatar(g, who, o) {
     c.addColorStop(0, 'rgba(240,110,110,0.42)'); c.addColorStop(1, 'rgba(240,110,110,0)');
     g.fillStyle = c; g.fillRect(x - 4, 22.6, 8, 8);
   });
-  // light stubble
-  if (he) { g.save(); g.clip(new Path2D(head)); g.globalAlpha = 0.13; el(22, 31.5, 10.5, 6, '#7a5a40'); g.restore(); }
+  // clean-shaven: no stubble
 
   // ---- eyes ----
   const m = o.mood;

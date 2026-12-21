@@ -30,7 +30,7 @@
     "DRIVE_STOP": "Stop! Nicht ohne Führerschein 😤",
     "BONUS_INTRO": "Genug gelaufen... du kannst dir ein Fahrrad verdienen, wenn du eine Frage beantworten kannst.",
     "TRIP_IDEA_1": "Moment... was, wenn das perfekte Geschenk gar kein Gegenstand ist? Dieser ganze Konsum stößt ja auch viel zu viel Co2 aus...",
-    "TRIP_IDEA_2": "Aber wie wäre es mit einer Reise? Du fliegst ja sowieso so selten, natürlich muss es das sein! Da hätte ich mal früher drauf kommen sollen. Aber wohin?",
+    "TRIP_IDEA_2": "Aber wie wäre es mit einem kleinen Trip? Du fliegst ja sowieso so selten, natürlich muss es das sein! Da hätte ich mal früher drauf kommen sollen. Aber wohin?",
     "MAP_CPH": "HOME 🇩🇰☕️🧘‍♀️",
     "MAP_PARIS": "PARIS 👩‍❤️‍💋‍👨🇫🇷🥖",
     "MAP_AMS": "AMSTERDAM 🍄🥦🇳🇱",
@@ -54,12 +54,12 @@
     "WEATHER_RAIN": "",
     "BTN_CONFIRM": "LFG!!!",
     "VOUCHER_TITLE": "",
-    "VOUCHER_BODY": "Madrid 🌟\nfür Sophie 💗\n\nGrauer Himmel, Regen, Kälte 🧙🏻‍♂️-> 🪄 Churros, Sonne, neue Stadt – irgendwann zwischen {DATES}.",
-    "VOUCHER_SHARE_TEXT": "Yo buch mal jetzt schnell aber.",
+    "VOUCHER_BODY": "🇪🇸Madrid🌟\n🛩️für Sophie💗\n\nGrauer Himmel, Regen, Kälte\n🧙🏻‍♂️->🪄\nChurros, Sonne, neue Stadt\n{DATES}",
+    "VOUCHER_SHARE_TEXT": "Yo buch mal jetzt schnell zack zack",
     "BTN_SEND": "Mir schicken :)",
     "VOUCHER_SAVE_HINT": "",
     "BTN_DOWNLOAD": "",
-    "FINAL_1": "",
+    "FINAL_1": "Frohe Weihnachten Sophie!!! 🎅🏻🎄🤗",
     "FINAL_2": "Ich freue mich auf den Trip mit dir!! Bis bald 💗",
     "BTN_REPLAY": ""
   },
@@ -90,7 +90,7 @@
       "image": "assets/items/todo.png",
       "askLine": "Eine To-Do Liste, die dich daran erinnert, deine Steuern rechtzeitig zu überweisen? Wow, ein 12/10 Geschenk.",
       "madLine": "Ich dachte das war das perfekte Geschenk... Aber es war wohl doch falsch. Keiner schenkt einem das, was man wirklich braucht :(",
-      "noLine": "Da hast du wohl recht. Wobei, irgendwas sagt mir du hättest es gebrauchen können."
+      "noLine": "Da hast du wohl recht. Wobei, mein 6. Santa-Sinn sagt mir du hättest es gebrauchen können."
     }
   ],
   "cities": [
@@ -170,11 +170,11 @@
       "rightLine": "Wow wie machen die das?"
     },
     {
-      "question": "Was ist JADED?",
+      "question": "Wofür ist das papier am Teebeutel?",
       "options": [
-        "Desillusioniert",
-        "Sorry my english is not the yellow from the egg",
-        "Verbotenes wort!!!"
+        "Damit der Faden nicht in die Tasse fällt",
+        "Damit man sieht, welche Sorte Tee man trinkt",
+        "Es ist ein Wettbewerb, wer es in möglichst viele Stücke zerreißen kann"
       ],
       "rightOption": 3,
       "retryLine": "Langweilig.",

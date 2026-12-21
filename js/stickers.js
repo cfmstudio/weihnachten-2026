@@ -9,6 +9,10 @@ const FILES = { ok: 'ok', cat: 'cat', hamster: 'hamster', hug: 'hug', pingu: 'pi
 const WEIGHT = { ok: 3, cat: 3, hamster: 3, kid: 2, hug: 1.5, pingu: 1.5, dog: 1, cam: 1 };
 const COOLDOWN = 45, MAX = 7;
 let lastAt = -1e9, shown = 0;
+const seen = new Set();
+
+/** True while a sticker has not come up yet in this play (Cam from Modern Family must appear once). */
+export const notYet = (kind) => !seen.has(kind);
 const cache = {};
 let last = '';
 let side = Math.random() < 0.5 ? -1 : 1;
@@ -31,6 +35,7 @@ export function sticker(kinds, { chance = 1, delay = 0, size = 0.8, hold = 950, 
   let r = Math.random() * list.reduce((s, k) => s + (WEIGHT[k] || 1), 0), pick = list[0];
   for (const k of list) { r -= WEIGHT[k] || 1; if (r <= 0) { pick = k; break; } }
   last = pick;
+  seen.add(pick);
   setTimeout(() => {
     const world = document.getElementById('world');
     if (!world) return;

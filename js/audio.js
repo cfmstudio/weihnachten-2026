@@ -425,6 +425,26 @@ class AudioEngine {
     this.cfg = cfg || this.cfg;
     if (!AC) return;
     this.ctx = new AC();
+    this.buildGraph();
+    Object.entries(this.cfg.songs || {}).forEach(([name, url]) => this.load(name, url));
+
+    // Back from another app, iOS often leaves the audio dead: 'interrupted', or claiming 'running' but silent.
+    // So: try to resume at once, and on her first touch afterwards rebuild the audio inside that touch
+    // (always allowed) and carry every song on from where it was.
+    document.addEventListener('visibilitychange', () => {
+      if (!this.ctx || !this.unlocked) return;
+      if (document.hidden) { this.away = true; this.ctx.suspend().catch(() => {}); return; }
+      this.ctx.resume().catch(() => {});
+    });
+    window.addEventListener('pagehide', () => { if (this.unlocked) this.away = true; });
+    ['pointerdown', 'touchend', 'keydown'].forEach((n) => window.addEventListener(n, () => {
+      if (!this.ctx || !this.unlocked) return;
+      if (this.away) { this.away = false; this.revive(); } else if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+    }, { capture: true, passive: true }));
+  }
+
+  /** The volume nodes and the noise buffer for the current context. */
+  buildGraph() {
     this.master = this.ctx.createGain();
     this.master.connect(this.ctx.destination);
     this.music = this.ctx.createGain();
@@ -434,28 +454,37 @@ class AudioEngine {
     this.fx.gain.value = this.cfg.effectsVolume ?? 0.7;
     this.fx.connect(this.master);
     this.master.gain.value = this.muted ? 0 : 1;
-
     const n = this.ctx.sampleRate;
     this.noiseBuf = this.ctx.createBuffer(1, n, n);
     const d = this.noiseBuf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  }
 
-    Object.entries(this.cfg.songs || {}).forEach(([name, url]) => this.load(name, url));
-
-    // Back from another app: iOS leaves the audio 'interrupted' and only lets it restart from a touch.
-    // So try at once, retry for a moment, and resume for sure on her next touch anywhere.
-    const wake = () => {
-      if (!this.ctx || !this.unlocked || document.hidden || this.ctx.state === 'running') return;
-      this.ctx.resume().catch(() => {});
-    };
-    document.addEventListener('visibilitychange', () => {
-      if (!this.ctx || !this.unlocked) return;
-      if (document.hidden) { this.ctx.suspend(); return; }
-      wake(); [300, 900, 2000].forEach((ms) => setTimeout(wake, ms));
-    });
-    window.addEventListener('pageshow', wake);
-    window.addEventListener('focus', wake);
-    ['pointerdown', 'touchend', 'keydown'].forEach((n) => window.addEventListener(n, () => { if (this.ctx && this.unlocked && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); }, { capture: true, passive: true }));
+  /** A fresh audio context (inside a touch), with every song continuing from where it was. */
+  revive() {
+    try {
+      Object.values(this.songs).forEach((s) => { try { s.stop(); } catch (e) { /* fine */ } });
+      const old = this.ctx;
+      this.ctx = new AC();
+      try { old.close(); } catch (e) { /* fine */ }
+      this.buildGraph();
+      const fresh = {};
+      Object.entries(this.songs).forEach(([name, s]) => {
+        let ns;
+        if (s instanceof BufferSong) { ns = new BufferSong(this, s.buffer, this.music, s.begin); ns.offset = s.offset; } else { ns = new ChipSong(this, s.score, this.music); ns.pos = s.pos; ns.placeholder = s.placeholder; }
+        ns.speed = s.speed || 1;
+        fresh[name] = ns;
+      });
+      this.songs = fresh;
+      this.unlocked = false;
+      this.unlock(true);
+      const cfg = this.want;
+      if (cfg && cfg.song && this.songs[cfg.song]) {
+        const song = this.songs[cfg.song];
+        song.start(false);
+        this.ramp(song.gain.gain, cfg.volume ?? 0.8, 0.25);
+      }
+    } catch (e) { console.error(e); }
   }
 
   /** spec: "path.mp3" or { "file": "path.mp3", "start": seconds } */
@@ -479,17 +508,17 @@ class AudioEngine {
   }
 
   /** Must run inside a user gesture (the tap on screen 1). */
-  unlock() {
+  unlock(quiet = false) {
     if (!this.ctx) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }
-    this.ctx.resume();
+    this.ctx.resume().catch(() => {}); // a still-waiting resume of a replaced context just gives up quietly
     const b = this.ctx.createBuffer(1, 1, 22050);
     const s = this.ctx.createBufferSource();
     s.buffer = b;
     s.connect(this.ctx.destination);
     s.start(0);
     this.unlocked = true;
-    if (this.want) this.apply(true);
+    if (this.want && !quiet) this.apply(true);
   }
 
   setMuted(m) {

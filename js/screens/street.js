@@ -5,6 +5,7 @@ import { audio } from '../audio.js';
 import { fx } from '../fx.js';
 import { h, Dialog, runQuiz, sophieAnswers } from '../ui.js';
 import { avatarFrame, avatarBust } from '../avatars.js';
+import { sticker, notYet } from '../stickers.js';
 import { crashZoom, punchIn, flash } from '../edit.js';
 import { santaFrame, santaBust, SW, SH, SQ, Portrait } from '../santa.js';
 import { PAL, canvas, present, lamp, bench, steamPuff, sweat, todo, reindeer, snowman } from '../sprites.js';
@@ -77,6 +78,20 @@ export function preloadGifts() {
  * The walk button: they only move while it is held down. It fills the dialog box between the
  * presents. No words on it, just footprints (or the car), arrows and a finger showing what to do.
  */
+/** The top `part` of a standing figure (for riders on the tandem), cached per frame image. */
+const riderCache = new WeakMap();
+function riderTop(img, part) {
+  let m = riderCache.get(img);
+  if (!m) { m = new Map(); riderCache.set(img, m); }
+  if (!m.has(part)) {
+    const h = Math.round(img.height * part), c = document.createElement('canvas');
+    c.width = img.width; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, img.width, h, 0, 0, img.width, h);
+    m.set(part, c);
+  }
+  return m.get(part);
+}
+
 class WalkPad {
   constructor(dialogEl) {
     this.box = dialogEl;
@@ -626,7 +641,7 @@ class StreetScene {
     s.look = 1;
   }
 
-  /** The tandem: Santa steers in front, Sophie pedals behind with her arms round his waist. */
+  /** The tandem: Santa steers in front, Sophie pedals behind. Both sit on the saddles with their whole upper body. */
   drawTandem(g, bx, riders) {
     if (bx < -80 || bx > VIEW_W + 10) return;
     const fy = this.floorY;
@@ -658,24 +673,19 @@ class StreetScene {
     line(9, fy - 7, 27, fy - 8, FRAME, 1.6); line(27, fy - 8, 47, fy - 8, FRAME, 1.6); line(47, fy - 8, 65, fy - 7, FRAME, 1.6);
     line(25, fy - 19, 27, fy - 8, FRAME, 1.6); line(45, fy - 19, 47, fy - 8, FRAME, 1.6); line(25, fy - 16, 45, fy - 16, FRAME, 1.6); line(45, fy - 16, 60, fy - 18, FRAME, 1.6);
     line(60, fy - 18, 65, fy - 7, FRAME, 1.6); line(26, fy - 16.5, 44, fy - 16.5, FRAME_HI, 0.5);
-    line(59, fy - 24, 60, fy - 18, '#8a93a6', 1.2); line(56, fy - 24, 62, fy - 24, INKC, 1.5); P(63.5, fy - 20.5, '#fff3b0', 2); // bar and lamp
+    line(59.5, fy - 22.5, 60, fy - 18, '#8a93a6', 1.2); line(57, fy - 22.5, 62.5, fy - 22.5, INKC, 1.5); P(63.5, fy - 20.5, '#fff3b0', 2); // bar and lamp
     [27, 47].forEach((kx) => { P(kx, fy - 8, '#8a93a6', 2.4); const a = this.crank; line(kx, fy - 8, kx + Math.cos(a) * 3.2, fy - 8 + Math.sin(a) * 3.2, '#5f616f', 1); });
     g.fillStyle = INKC; P(24, fy - 20, INKC, 7, 2); P(44, fy - 20, INKC, 7, 2); // saddles
     for (let i = 0; i < 6; i++) P(12 + i * 2, fy - 12 - (i % 2), i % 2 ? '#ffffff' : '#d6213a', 1); // ribbon on the rack
     if (!riders) return;
     const bob = Math.round(Math.sin(this.crank * 2)) * 0.5;
-    const sa = santaBust('happy', Math.floor(this.t * 2) % 2 === 0, false, 56), so = avatarBust('sophie', 'happy', this.sophie.blinkIn < 0, 46);
-    // Sophie: near leg, her body, then her arms reaching round to him
-    leg(25, 27, 0.6, false, JEANS, SNEAK);
-    P(25.5, fy - 21 + bob, '#2c2936', 6, 4); // hips on the saddle
+    // each rider is the standing figure cut off at the hips (jacket, coat, belt and hands included), sat on the saddle
+    const so = riderTop(avatarFrame('sophie', { mood: 'happy', blink: this.sophie.blinkIn < 0 }, 46), 0.84);
+    const sa = riderTop(santaFrame({ mood: 'happy', bulb: Math.floor(this.t * 2) % 2 === 0, bag: false }, 56), 0.86);
     g.drawImage(so, snap(bx + 26 - so.width / SQ / 2), snap(fy - 19.5 - so.height / SQ + bob), so.width / SQ, so.height / SQ);
-    line(31, fy - 21.5 + bob, 36, fy - 20, '#3a3644', 2.4); line(36, fy - 20, 42, fy - 19.5, '#3a3644', 2.2); // her arm round his waist, behind him
-    // Santa: near leg, his body, his arm to the handlebar, then her hand on his belly
+    leg(25, 27, 0.6, false, JEANS, SNEAK);
+    g.drawImage(sa, snap(bx + 46 - sa.width / SQ / 2), snap(fy - 19 - sa.height / SQ - bob), sa.width / SQ, sa.height / SQ);
     leg(45, 47, 0, false, SUIT, BOOT);
-    P(45.5, fy - 21 - bob, SUIT, 6, 4);
-    g.drawImage(sa, snap(bx + 46 - sa.width / SQ / 2), snap(fy - 18.5 - sa.height / SQ - bob), sa.width / SQ, sa.height / SQ);
-    line(52, fy - 26 - bob, 57.5, fy - 24.5, '#d6213a', 2.6); P(58, fy - 24.5, '#f4f1ea', 2.2); // his white glove on the bar
-    P(50, fy - 19.6 - bob, '#3a3644', 1.6, 1.8); P(51.4, fy - 19.6 - bob, '#f5c3a4', 1.8); // her sleeve and hand on his belly
   }
 
   /** Both hop onto the parked tandem: Santa to the front saddle, Sophie to the back one. */
@@ -705,13 +715,13 @@ class StreetScene {
 
   /** Point just above Sophie's head, in screen pixels. */
   sophieHead() {
-    if (this.bike) return { x: (this.santa.x - 4 - this.cam()) * this.scale, y: (this.floorY - 45) * this.scale };
+    if (this.bike) return { x: (this.santa.x - 4 - this.cam()) * this.scale, y: (this.floorY - 50) * this.scale };
     return { x: (this.sophie.x - this.cam() + 13.5) * this.scale, y: (this.floorY - 43) * this.scale };
   }
 
   /** Santa's face, in pixels inside the street. */
   santaFace() {
-    if (this.bike) return { x: (this.santa.x + 16 - this.cam()) * this.scale, y: (this.floorY - 31) * this.scale };
+    if (this.bike) return { x: (this.santa.x + 16 - this.cam()) * this.scale, y: (this.floorY - 39) * this.scale };
     return { x: (this.santa.x - this.cam() + SW / 2) * this.scale, y: (this.floorY - SH + 17) * this.scale };
   }
 
@@ -930,6 +940,7 @@ export const street = (root, app) => {
         await dialog.say('BONUS_INTRO', undefined, 'happy', { auto: true }); check();
         dialog.hide();
         await runQuiz(root, { bonus: true, isDead: () => dead }); check();
+        if (notYet('cam')) sticker(['cam'], { delay: 250, force: true }); // Cam from Modern Family shows up once for sure
         await scene.mountBike(); check();
         dialog.hide();
       }

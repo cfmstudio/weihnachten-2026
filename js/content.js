@@ -18,11 +18,13 @@ const has = (s) => typeof s === 'string' && s.trim() !== '';
  * The text for a key, or null when missing. Pass `v` for structured fields.
  * Real copy wins; while it is empty, a stand-in from content.json "drafts" is used.
  */
+const breaks = (t) => (typeof t === 'string' ? t.replace(/\s*\[new ?line\]\s*/gi, '\n') : t); // "[new line]" in the doc = a line break
+
 export function val(key, v) {
   const s = v !== undefined ? v : C.copy[key];
-  if (has(s)) return s;
+  if (has(s)) return breaks(s);
   const d = C.drafts && C.drafts[key];
-  return has(d) ? d : null;
+  return has(d) ? breaks(d) : null;
 }
 
 /** True when the text on screen is a stand-in draft, not Chris's own copy. */

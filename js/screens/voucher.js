@@ -240,7 +240,7 @@ export const voucher = (root, app) => {
 
   /** Santa hops out of the picture and away: the voucher is just for the two of them. */
   function santaLeaves() {
-    if (!santaOn || !live) return;
+    if (!santaOn || !live) return Promise.resolve();
     santaOn = false;
     const r = live.getBoundingClientRect(), wr = root.getBoundingClientRect(), k = r.width / 1080;
     const v = new SantaView({ scale: 4 * k * 2, pose: 'celebrate', mood: 'happy', fps: 8 });
@@ -249,7 +249,7 @@ export const voucher = (root, app) => {
     const x0 = r.left - wr.left + (1080 - 318) * k, y0 = r.top - wr.top + (1920 - 120) * k - 45 * 4 * k;
     audio.sfx('boing');
     audio.sfx('hohoho');
-    tween(1700, (q) => {
+    return tween(750, (q) => {
       // first a big hop up out of the frame, a moment of waving, then off to the side
       let x = x0, y = y0, rot = 0, sc = 1;
       if (q < 0.35) { const u = q / 0.35; y = y0 - Math.sin(u * Math.PI * 0.5) * 190; sc = 1 + u * 0.3; }
@@ -270,7 +270,9 @@ export const voucher = (root, app) => {
 
   async function share() {
     if (!file) return;
-    santaLeaves();
+    // Santa jumps out of the picture first, then the share sheet opens
+    const first = santaOn;
+    if (first) await santaLeaves();
     const text = val('VOUCHER_SHARE_TEXT') ?? '[VOUCHER_SHARE_TEXT]';
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
@@ -280,6 +282,8 @@ export const voucher = (root, app) => {
         fx.burst({ n: 60, kinds: ['confetti', 'heart', 'star'], speed: 600 });
       } catch (e) {
         if (e && e.name === 'AbortError') return;
+        // iOS only opens the sheet right after a tap: if Santa's exit took too long, the next tap shares at once
+        if (first && e && e.name === 'NotAllowedError') { sendBtn.classList.remove('nudge'); void sendBtn.offsetWidth; sendBtn.classList.add('nudge'); return; }
         showFallback();
       }
     } else {

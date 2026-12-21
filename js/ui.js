@@ -5,7 +5,7 @@ import { audio } from './audio.js';
 import { fx } from './fx.js';
 import { Portrait } from './santa.js';
 import { Abort, wait, onFrame } from './loop.js';
-import { sticker } from './stickers.js';
+import { sticker, notYet } from './stickers.js';
 import { state, save } from './state.js';
 import { C } from './content.js';
 
@@ -155,7 +155,7 @@ export function sophieAnswers(parent, head, react) {
       fill(h('span', 'said-text', el), key);
       place();
       audio.sfx(ans === 'yes' ? 'boing' : 'blip');
-      if (ans === 'no') sticker(['hamster', 'kid'], { chance: 0.5, delay: 300 });
+      if (ans === 'no') { if (notYet('cam')) sticker(['cam'], { delay: 300, force: true }); else sticker(['hamster', 'kid'], { chance: 0.5, delay: 300 }); }
       react && react(ans);
       await wait(950);
       off();
@@ -231,7 +231,7 @@ export async function runQuiz(parent, { onMad, onCalm, isDead, bonus = false } =
               b.disabled = true;
               b.classList.add('wrong');
               audio.sfx('wrong');
-              sticker(['cat', 'kid', 'hamster', 'cam'], { chance: 0.5, delay: 150 });
+              if (notYet('cam')) sticker(['cam'], { delay: 150, force: true }); else sticker(['cat', 'kid', 'hamster', 'cam'], { chance: 0.5, delay: 150 });
               audio.sfx('steam');
               pw.classList.remove('shake'); void pw.offsetWidth; pw.classList.add('shake');
               fx.shake(6, 0.3);

@@ -400,13 +400,20 @@ export const PLACES = [
     k.R(0, 60, 92, 18, '#17121f'); k.sign('CINEMAXX', 57, { size: 10, color: '#ff3fa0' }); k.R(0, 41, 92, 1.5, '#ff3fa0');
     k.R(0, 39, 92, 39, '#26303d'); k.R(3, 37, 86, 37, '#ffe2ad'); for (let i = 3; i < 89; i += 11) k.R(i, 37, 1, 37, '#8f99a3'); k.R(3, 20, 86, 1, '#8f99a3');
     [[6, '#e2334d', '#ffd25a'], [78, '#7a2f9a', '#ff8fd0']].forEach(([dx, a, b]) => { k.R(dx, 34, 9, 13, INK); k.R(dx + 0.5, 33.5, 8, 12, a); k.disc(dx + 4.5, 28, 2.4, b); k.R(dx + 1.5, 24, 6, 1, b); });
-    // the big poster: her podcast, live on stage
-    k.R(22, 38, 50, 27, INK); k.R(23, 37, 48, 25, '#ff3fa0'); for (let i = 0; i < 48; i += 4) k.R(23 + i, 37, 2, 1, '#ffd0ea');
-    k.sign('LIVE', 35.5, { size: 5, color: '#ffffff', dx: 25 }); k.sign('PODCAST', 28, { size: 3, color: '#2a0f2a', dx: 25 }); k.sign('ON TOUR', 23.5, { size: 3, color: '#2a0f2a', dx: 25 });
-    const so = avatarBust('sophie', 'happy', false, 40);
-    k.g.drawImage(so, k.x + 50, k.gy - 36, so.width / 2.6, so.height / 2.6);
-    k.R(64, 22, 1, 8, '#8a93a6'); k.disc(64.5, 23, 1.6, '#2a2a33'); k.R(61, 14, 7, 1, '#8a93a6'); // her microphone
-    for (let i = 0; i < 6; i++) { k.R(25 + i * 7, 15, 3, 3, '#ffd25a'); }
+    // the big poster: her podcast "She's Talking", live on tour, the three hosts at their microphones
+    // (the queue covers its lower part, so everything sits in the top 20 pixels)
+    k.R(17, 39, 58, 29, INK); k.R(18, 38, 56, 27, '#ff3fa0'); for (let i = 0; i < 56; i += 4) k.R(18 + i, 38, 2, 1, '#ffd0ea');
+    k.sign("SHE'S TALKING", 36.2, { size: 4, color: '#ffffff', dx: 20 });
+    const host = (cx, hair, top, long) => { // a simple pixel host: hair, face, top
+      k.R(cx - 3.5, 30, 7, long ? 10 : 6, hair); k.R(cx - 2.5, 28.5, 5, 5, '#f0bf9a'); k.R(cx - 1.6, 26.4, 0.9, 0.9, '#2a1d16'); k.R(cx + 0.8, 26.4, 0.9, 0.9, '#2a1d16'); k.R(cx - 1, 24.6, 2, 0.6, '#c24a5a');
+      k.R(cx - 3.5, 23.5, 7, 6, top);
+    };
+    host(29, '#d9b25e', '#1f1f27', true); host(63, '#3a2418', '#f4f1ea', false); // Hanna and Emma
+    const so = avatarBust('sophie', 'happy', false, 40), sk = 3.1;
+    k.g.drawImage(so, k.x + 46 - so.width / sk / 2, k.gy - 31, so.width / sk, so.height / sk); // Sophie in the middle
+    [29, 46, 63].forEach((mx) => { k.R(mx - 0.4, 20.5, 0.8, 4, '#8a93a6'); k.disc(mx, 21.6, 1.3, '#2a2a33'); }); // microphones
+    // a LIVE badge stuck on the top corner
+    k.R(57.5, 44, 20, 6.5, INK); k.R(58, 43.5, 19, 5.5, '#ffe27a'); k.sign('LIVE', 43.6, { size: 4, color: '#c8202f', dx: 59.6 });
   }, anim(g, x, gy, t) { // a little queue of girls waiting to get in
     const hair = ['#6d4732', '#e6cf90', '#2a1d16', '#b5573b', '#d9b25e', '#3a2418'], top = ['#ff8fd0', '#1f1f27', '#f4f1ea', '#7a2f9a', '#2c4a6e', '#c8202f'];
     for (let i = 0; i < 6; i++) {
@@ -471,10 +478,11 @@ export const PLACES = [
     k.R(5, 67, 54, 25, '#f3ead8'); k.shop(7, 65, 50, 21, '#ffe9b8', '#f3ead8'); [19, 32, 45].forEach((dx) => k.R(dx, 65, 1, 21, '#f3ead8')); [11, 24, 37, 50].forEach((dx, i) => (i % 2 ? k.person(dx - 1, '#2a1d16', '#1f1f27', 43) : k.cup(dx - 1, 49))); k.R(7, 45, 50, 1.5, '#8a5a34');
     k.sign('OMEN CAFE', 40, { size: 6, color: '#ffffff', bg: '#14121f' }); k.shop(5, 28, 36, 22, '#fff4da', '#e2d6bf'); [9, 17, 25, 33].forEach((dx, i) => { k.R(dx, 24, 5, 8, ['#1f1f27', '#b8433a', '#2c4a6e', '#d9cdb4'][i]); k.R(dx + 2, 26, 1, 2, '#8f99a3'); k.R(dx + 0.5, 16, 1.5, 6, '#2b2b34'); k.R(dx + 3, 16, 1.5, 6, '#2b2b34'); }); k.door(48, '#33513f', 10, 26);
   } },
-  { id: 'elbe', ride: true, w: 330, draw(k) { // along the water by car: Landungsbruecken, the harbour, Airbus across the Elbe
+  { id: 'elbe', ride: true, w: 420, draw(k) { // along the water by car: Landungsbruecken, the harbour, Airbus across the Elbe, then Blankenese
+    const W = 420;
     const T = '#b9ad96', T2 = '#94876f', G = '#5fa890', G2 = '#3f7f6c';
     // far bank, harbour cranes
-    k.R(0, 25, 330, 4, '#1c2a56'); for (let i = 0; i < 330; i += 7) if (k.rand() < 0.7) k.R(i, 24, 1.5, 1.5, k.rand() < 0.7 ? LIT2 : '#e2334d');
+    k.R(0, 25, W, 4, '#1c2a56'); for (let i = 0; i < W; i += 7) if (k.rand() < 0.7) k.R(i, 24, 1.5, 1.5, k.rand() < 0.7 ? LIT2 : '#e2334d');
     [128, 150, 172].forEach((dx) => { const c = '#41578f'; k.R(dx, 62, 2, 38, c); k.R(dx + 10, 62, 2, 38, c); k.R(dx - 16, 60, 34, 2, c); k.R(dx + 4, 74, 2, 14, c); for (let i = 0; i < 14; i++) { k.R(dx + 4 - i * 1.3, 74 - i, 1, 1, c); k.R(dx + 6 + i * 0.8, 74 - i, 1, 1, c); } k.R(dx - 12, 58, 1, 14, '#2f4276'); k.R(dx - 15, 44, 7, 4, ['#c9283c', '#2f8f57', '#e0a020'][dx % 3]); k.R(dx + 4, 75, 2, 1, '#ff4a5e'); });
     for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) if (k.rand() < 0.8) k.R(120 + i * 8, 29 + j * 3.5, 7, 3, ['#c9283c', '#2f5fb5', '#e0a020', '#2f8f57', '#8a93a6'][Math.floor(k.rand() * 5)]);
     // Airbus in Finkenwerder: halls, tails waiting in a row
@@ -482,16 +490,34 @@ export const PLACES = [
     k.R(216, 35, 36, 12, '#8fa3c0'); for (let i = 218; i < 251; i += 4) k.R(i, 34, 3, 10, '#b7d6ee'); k.sign('AIRBUS', 47, { size: 8, color: '#0c2c7a', dx: 265 }); for (let i = 262; i < 318; i += 5) k.R(i, 33, 4, 9, '#b7d6ee');
     [[196, '#123a9e'], [205, '#d6213a'], [323, '#1f7a48']].forEach(([dx, c]) => { for (let i = 0; i < 13; i++) k.R(dx + i * 0.35, 41 - i, 4, 1, c); k.R(dx - 2, 28, 12, 3, '#f4f6fa'); });
     // the Elbe
-    k.R(0, 21, 330, 21, '#22408a'); for (let i = 0; i < 330; i += 5) { const u = 19 - Math.floor(k.rand() * 14); k.R(i, u, 3 + k.rand() * 5, 0.7, k.rand() < 0.5 ? '#3b62b8' : '#6f97de'); } k.R(0, 21, 330, 0.7, '#6f97de');
+    k.R(0, 21, W, 21, '#22408a'); for (let i = 0; i < W; i += 5) { const u = 19 - Math.floor(k.rand() * 14); k.R(i, u, 3 + k.rand() * 5, 0.7, k.rand() < 0.5 ? '#3b62b8' : '#6f97de'); } k.R(0, 21, W, 0.7, '#6f97de');
     // St. Pauli Landungsbruecken: tuff stone, green domes, the water level tower with its clock
     k.R(6, 33, 100, 33, T); k.R(6, 35, 100, 2, '#d3c8b2'); k.R(6, 36.5, 100, 1.5, SNOW); for (let i = 11; i < 102; i += 8) { k.disc(i + 2.5, 17, 2.5, '#2b2440'); k.R(i, 17, 5, 12, '#2b2440'); k.disc(i + 2.5, 16.5, 1.8, LIT); k.R(i + 0.7, 16.5, 3.6, 11, LIT); }
     [[10, 24], [60, 24]].forEach(([dx, ww]) => { k.R(dx, 44, ww, 44, T); k.R(dx + ww - 2, 44, 2, 44, T2); k.R(dx - 1, 46, ww + 2, 2, '#d3c8b2'); k.disc(dx + ww / 2, 46, 11, G); k.R(dx, 46, ww, 12, T); k.disc(dx + ww / 2 - 3, 50, 4, '#86c8b2'); k.R(dx + ww / 2 - 2, 60, 4, 5, '#d3c8b2'); k.disc(dx + ww / 2, 60.5, 2.6, G2); k.R(dx + ww / 2 - 0.5, 66, 1, 4, PAL.gold); k.disc(dx + ww / 2, 24, 6, '#2b2440'); k.R(dx + ww / 2 - 6, 24, 12, 24, '#2b2440'); k.disc(dx + ww / 2, 23, 4.8, LIT); k.R(dx + ww / 2 - 4.8, 23, 9.6, 23, LIT); });
     k.R(94, 74, 13, 74, T); k.R(105, 74, 2, 74, T2); k.R(93, 76, 15, 2, '#d3c8b2'); for (let i = 0; i < 8; i++) k.R(93.5 + i * 0.9, 77 + i * 1.6, 14 - i * 1.8, 1.8, i % 2 ? G : G2); k.R(100, 93, 1, 4, PAL.gold); k.disc(100.5, 64, 4.5, '#f7f3ea'); k.R(100, 67, 1, 3.5, INK); k.R(100, 64.5, 3, 1, INK); k.R(98, 52, 5, 14, '#14142a'); k.R(99, 45, 3, 1, '#ffffff'); k.R(99, 48, 3, 1, '#ffffff');
     k.R(21, 33, 66, 7.5, '#f7f3ea'); k.sign('LANDUNGSBRUCKEN', 32, { size: 4, color: '#14121f', dx: 23 }); k.R(64.5, 32.3, 0.8, 0.8, '#14121f'); k.R(66, 32.3, 0.8, 0.8, '#14121f');
     // quay wall and railing
-    k.R(0, 4, 330, 4, '#6f7a88'); k.R(0, 4.5, 330, 1, SNOW); for (let i = 108; i < 330; i += 8) k.R(i, 11, 0.8, 7, '#c3ccd8'); k.R(108, 11.5, 222, 0.8, '#c3ccd8'); k.R(108, 8, 222, 0.5, '#8f99a3');
+        // Blankenese: the hillside with the white villas of the Treppenviertel, the Oberfeuer up top, the Unterfeuer in the water
+    for (let i = 0; i < 78; i++) { const u = 25 + Math.min(1, i / 40) * 30 + Math.sin(i * 0.21) * 2.5; k.R(338 + i, u, 1, u - 24, i % 5 ? '#24493a' : '#2d5a46'); k.R(338 + i, u + 0.5, 1, 1, SNOW); }
+    [[342, 30], [350, 36], [359, 41], [368, 47], [377, 51], [386, 54], [395, 55], [404, 54], [355, 31], [372, 39], [390, 44], [407, 46]].forEach(([dx, u], i) => {
+      k.R(dx, u, 6, 4.5, '#f3efe6'); k.R(dx - 0.5, u + 1.8, 7, 1.8, i % 3 ? '#b4492f' : '#3a3f4a'); k.R(dx + 1, u - 1.5, 1.6, 1.6, k.rand() < 0.75 ? LIT : '#2b3448'); k.R(dx + 3.6, u - 1.5, 1.6, 1.6, k.rand() < 0.6 ? LIT : '#2b3448');
+    });
+    const tower = (dx, base, hh, wid) => { for (let i = 0; i < hh; i += 3) k.R(dx, base + hh - i, wid, 3, (i / 3) % 2 ? '#ffffff' : '#d6213a'); };
+    tower(396, 57, 12, 3); k.R(395, 71, 5, 1, INK); k.R(396.2, 73, 2.6, 2, '#fff3b0'); k.R(395.6, 74, 3.8, 1.2, '#d6213a'); // Oberfeuer
+    k.R(346, 22, 12, 2.5, '#3a3f4a'); k.R(347, 24, 10, 2, '#5f6672'); // the Unterfeuer's platform in the river
+    tower(349.5, 24, 24, 5); k.R(347.5, 49, 9, 1.4, INK); for (let i = 0; i < 9; i += 2) k.R(347.5 + i, 51, 0.6, 2, INK);
+    k.R(349.5, 53.5, 5, 4, '#fff3b0'); k.R(349.5, 53.5, 5, 0.6, INK); k.R(349, 55, 6, 1.6, '#d6213a'); k.R(351.5, 57, 1, 2, INK);
+    // quay wall and railing
+    k.R(0, 4, W, 4, '#6f7a88'); k.R(0, 4.5, W, 1, SNOW); for (let i = 108; i < W; i += 8) k.R(i, 11, 0.8, 7, '#c3ccd8'); k.R(108, 11.5, W - 108, 0.8, '#c3ccd8'); k.R(108, 8, W - 108, 0.5, '#8f99a3');
   }, anim(g, x, gy, t) {
     const R = (dx, u, w, h, c) => { g.fillStyle = c; g.fillRect(x + dx, gy - u, w, h); };
+    // the Unterfeuer's beam sweeping over the Elbe
+    const sw = Math.sin(t * 1.4), lx = 352, lu = 51.5;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 + 0.15 * Math.abs(sw);
+    g.fillStyle = '#8a7a30';
+    g.beginPath(); g.moveTo(x + lx, gy - lu); g.lineTo(x + lx + sw * 70, gy - lu - 9); g.lineTo(x + lx + sw * 70, gy - lu + 7); g.closePath(); g.fill();
+    g.restore();
+    if (Math.floor(t * 2) % 2) R(lx - 2.5, 54, 5, 4, '#ffffff');
     const f = 118 + ((t * 9) % 150), b = Math.sin(t * 2) * 0.6; // harbour ferry
     R(f, 15 + b, 34, 5, '#f4f6fa'); R(f + 2, 10 + b, 31, 2, '#1f4fd0'); R(f + 4, 21 + b, 24, 6, '#ffffff'); for (let i = 0; i < 6; i++) R(f + 6 + i * 3.6, 20 + b, 2.6, 3, '#ffe9a6'); R(f + 20, 25 + b, 8, 4, '#ffffff'); R(f + 22, 24.5 + b, 5, 2, '#8fd0f2'); R(f + 8, 24 + b, 4, 3, '#e2334d'); R(f - 3, 11 + b, 3, 1, '#b7d0f5');
     const k = (t * 0.16) % 1, px = 190 + k * 150, pu = 52 + k * k * 60; // a jet taking off from the works

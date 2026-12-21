@@ -592,7 +592,8 @@ async function boarding(parent, isDead) {
   const groundTop = H - 150;
   const S = W < 380 ? 4 : 5; // plane pixel scale
   const TOP = 5 * S; // headroom for the passengers
-  const px0 = Math.round(W - PLANE_W * S - 4);
+  const px0 = 6; // the plane waits on the left, nose to the right: the whole apron is runway
+  const PW = PLANE_W * S;
   const planeTop = groundTop - 22 * S;
   const planeBox = h('div', 'boarding-plane', stage);
   planeBox.style.left = `${px0}px`;
@@ -621,28 +622,30 @@ async function boarding(parent, isDead) {
   const sw = 35 * 3, sh = 45 * 3;
   santa.el.classList.add('boarding-santa');
   stage.appendChild(santa.el);
-  const move = (v, x, y, rot = 0, sc = 1) => { v.el.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${sc})`; };
+  // everyone comes from the right and faces left, towards the plane
+  const move = (v, x, y, rot = 0, sc = 1, left = true) => { v.el.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${left ? -sc : sc}, ${sc})`; };
   const sy = groundTop - sh + 6;
-  move(santa, -sw, sy);
+  move(santa, W + 10, sy);
 
   // Chris and Sophie wait off screen
   const crew = ['sophie', 'chris'].map((who) => {
     const v = new AvatarView(who, { grid: 40, scale: 2, pose: 'walk', mood: 'happy', fps: 9 });
     v.el.classList.add('boarding-crew');
     stage.appendChild(v.el);
-    move(v, -v.width, groundTop - v.height + 8);
+    move(v, W + 10, groundTop - v.height + 8);
     return v;
   });
   const [sophie, chris] = crew;
   const ay = groundTop - sophie.height + 8;
-  const home = { sophie: Math.max(0, px0 - 138), chris: Math.max(52, px0 - 80) };
+  const home = { chris: Math.min(W - chris.width - 70, px0 + PW + 8) };
+  home.sophie = Math.min(W - sophie.width - 2, home.chris + 64);
 
   /** One of them hops into their seat. */
   const hopIn = async (v, who) => {
     audio.sfx('boing', { pitch: who === 'chris' ? 1 : 1.35 });
     v.set('jump', 'happy');
     const x0 = home[who], x1 = px0 + SEAT[who] * S - v.width / 2, y1 = planeTop - v.height * 0.4;
-    await tween(520, (k) => { move(v, x0 + (x1 - x0) * k, ay + (y1 - ay) * k - Math.sin(k * Math.PI) * 90, who === 'sophie' ? k * 360 : 0); }, (t) => t);
+    await tween(520, (k) => { move(v, x0 + (x1 - x0) * k, ay + (y1 - ay) * k - Math.sin(k * Math.PI) * 90, who === 'sophie' ? -k * 360 : 0); }, (t) => t);
     check();
     v.el.hidden = true;
     drawPlane({ crew: { ...ride.crew, [who]: true }, crewMood: 'happy' });
@@ -656,8 +659,8 @@ async function boarding(parent, isDead) {
     await wait(300); check();
     // 1. Santa strolls in
     steps = setInterval(() => audio.sfx('step'), 260);
-    const x1 = Math.max(4, px0 - sw - 120);
-    await tween(1200, (k) => move(santa, -sw + (x1 + sw) * k, sy), ease.out);
+    const x1 = Math.min(W - sw - 4, px0 + PW + 40);
+    await tween(1200, (k) => move(santa, W + 10 + (x1 - W - 10) * k, sy), ease.out);
     clearInterval(steps); check();
     // 2. notices the plane
     santa.set('stand', 'surprised');
@@ -666,12 +669,12 @@ async function boarding(parent, isDead) {
     // 3. run up and jump
     santa.set('walk', 'happy');
     santa.fps = 14;
-    const x2 = Math.max(x1 + 20, px0 - sw - 30);
+    const x2 = Math.min(x1 - 20, px0 + PW - 20);
     await tween(380, (k) => move(santa, x1 + (x2 - x1) * k, sy), (t) => t); check();
     audio.sfx('boing', { pitch: 1.1 });
     santa.set('celebrate', 'happy');
     const tx = seat - sw / 2, ty = planeTop - sh * 0.35;
-    await tween(800, (k) => move(santa, x2 + (tx - x2) * k, sy + (ty - sy) * k - Math.sin(k * Math.PI) * 150, k * 540, 1 - 0.25 * k), (t) => t); check();
+    await tween(800, (k) => move(santa, x2 + (tx - x2) * k, sy + (ty - sy) * k - Math.sin(k * Math.PI) * 150, -k * 540, 1 - 0.25 * k), (t) => t); check();
     // 4. head first into the cockpit, while Chris and Sophie run in and stare
     santa.el.hidden = true;
     legs.hidden = false;
@@ -682,8 +685,8 @@ async function boarding(parent, isDead) {
     squeaks = setInterval(() => audio.sfx('squeak'), 170);
     steps = setInterval(() => audio.sfx('step'), 130);
     await tween(850, (k) => {
-      move(chris, -chris.width * 1.1 + (home.chris + chris.width * 1.1) * k, ay);
-      move(sophie, -sophie.width * 0.3 - 60 + (home.sophie + 60 + sophie.width * 0.3) * k, ay);
+      move(chris, W + 10 + (home.chris - W - 10) * k, ay);
+      move(sophie, W + 70 + (home.sophie - W - 70) * k, ay);
     }, ease.out); check();
     clearInterval(steps);
     crew.forEach((v) => v.set('stand', 'wow'));
@@ -721,10 +724,10 @@ async function boarding(parent, isDead) {
     prop = setInterval(() => drawPlane({ mood: 'happy', crewMood: 'happy', frame: f++ % 2, t: f * 0.05, bob: 3 }), 50);
     eng = audio.engine();
     audio.sfx('takeoff');
-    await tween(1700, (k) => {
-      const up = Math.max(0, k - 0.35);
-      planeBox.style.left = `${px0 + W * 0.75 * k * k}px`;
-      planeBox.style.transform = `translateY(${-(H * 0.55) * up * up * 2.4}px) rotate(${-14 * up}deg)`;
+    await tween(2300, (k) => { // a long run along the apron, then up and away to the right
+      const up = Math.max(0, (k - 0.5) / 0.5);
+      planeBox.style.left = `${px0 + (W + PW * 0.2) * k * k}px`;
+      planeBox.style.transform = `translateY(${-(H * 0.5) * up * up}px) rotate(${-13 * up}deg)`;
       eng.set(k);
     }, (t) => t);
     audio.sfx('whee');
