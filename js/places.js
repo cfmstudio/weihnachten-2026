@@ -321,6 +321,93 @@ export const PLACES = [
     k.R(6, 14, 5, 4, '#e2334d'); k.R(13, 13, 4, 3, '#3a6ea5'); k.R(19, 14, 6, 3, '#d9b25e'); k.R(38, 15, 3, 5, '#d8cfc0'); k.R(43, 15, 3, 5, '#7a4a3a'); k.R(48, 14, 6, 4, '#f4efe6'); k.R(70, 15, 4, 4, '#c98f3f'); k.R(76, 14, 2, 6, '#8e1730'); k.R(80, 13, 6, 5, '#2f8f57');
     [[44, 8], [86, 9]].forEach(([dx]) => { k.R(dx, 36, 1, 8, '#6e4520'); for (let i = 0; i < 6; i++) k.R(dx - i * 1.4 + 0.5, 35 - i * 3.6, i * 2.8 + 1, 3, i % 2 ? '#2c8d57' : '#1d6b42'); k.R(dx - 0.5, 38, 2, 2, '#ffd25a'); });
   }, anim(g, x, gy, t) { for (let i = 1; i < 96; i += 4) { const u = 52 - Math.sin((i / 96) * Math.PI) * 6; g.fillStyle = (i + Math.floor(t * 3)) % 3 ? '#ffe9a6' : '#ffb84a'; g.fillRect(x + i, gy - u + 0.6, 1.2, 1.2); } } },
+  { id: 'vlo', w: 98, draw(k) { // v.Lo, Istedgade 61: the lit wall of bottles, the glowing plywood bar, seats you climb up to
+    const { R } = k, TAUPE = '#b1a597', TRIM = '#e6dccb', DARK = '#242321', PLY = '#b07c48', PLY2 = '#8a5c34', PLY3 = '#d3a066';
+    // the house from 1877: painted front, stucco around the windows, cornice on little brackets
+    k.body(TAUPE, 94); for (let u = 91; u > 56; u -= 3) R(0, u, 98, 0.5, '#a39787');
+    R(-1, 96, 100, 3, TRIM); for (let i = 1; i < 97; i += 4) R(i, 93, 2, 1.5, TRIM); k.snow(96);
+    [5, 24, 43, 62, 81].forEach((dx, i) => {
+      R(dx - 2, 90, 15, 1.5, TRIM); R(dx - 1.5, 88.5, 14, 0.5, '#8d8172'); k.win(dx, 87, 11, 11, i !== 3, '#f3ead8'); R(dx - 2, 75.5, 15, 1, TRIM);
+      R(dx - 1, 74.5, 13, 0.5, '#8d8172'); k.win(dx, 72.5, 11, 9, i !== 1, '#f3ead8'); R(dx - 2, 63, 15, 1, TRIM);
+    });
+    R(29, 87, 0.5, 2, '#8d8172'); [[29, 85.5, 0.5], [28.5, 85, 1.5], [26.5, 84.5, 5.5], [27.5, 84, 3.5], [28, 83.5, 2.5], [27.5, 83, 1.5], [29.5, 83, 1.5], [27, 82.5, 1], [30.5, 82.5, 1]].forEach(([dx, u, ww]) => R(dx, u, ww, 0.5, '#c8202f')); // a paper star in one window
+    [[64, 77.5], [69, 77.5], [84, 65], [88.5, 65]].forEach(([dx, u], i) => { R(dx, u, 2.5, 1.5, '#b9643f'); R(dx + 0.5, u + 1.5 + (i % 2), 1.5, 1.5 + (i % 2), '#4f8a4a'); R(dx - 0.5, u + 2, 1.5, 1, '#6aa84f'); }); // plants on the sills
+    // the dark shop front with the logo: small v, a dot, the tall L that drops below the line, a round o
+    R(0, 57, 98, 57, DARK); R(-1, 58, 100, 1.5, TRIM); k.snow(58); k.lights(55.5); R(0, 44, 98, 0.5, '#3a3834');
+    const LOGO = '#efe3cf', lx = 17, b = 46.5; // b = base line
+    [[0, 5, 1.5], [0.5, 4, 1.5], [1, 3, 1.5], [1.5, 2, 1.5]].forEach(([o, u, ww]) => { R(lx + o, b + u, ww, 1, LOGO); R(lx + 6 - o - ww, b + u, ww, 1, LOGO); }); R(lx + 2, b + 1, 2, 1, LOGO);
+    R(lx + 7, b + 1.5, 1.5, 1.5, LOGO);
+    R(lx + 10.5, b + 7, 1.5, 8, LOGO); R(lx + 10.5, b - 0.5, 5.5, 1.5, LOGO);
+    R(lx + 18.5, b + 5, 4, 1.5, LOGO); R(lx + 18.5, b + 1.5, 4, 1.5, LOGO); R(lx + 17.5, b + 4, 1.5, 3, LOGO); R(lx + 22, b + 4, 1.5, 3, LOGO);
+    k.sign('VINBAR', b + 4.6, { size: 4, color: '#b1a597', dx: 46 });
+    // the big window: everything inside is warm and low
+    R(3, 43, 74, 37, '#0f0e0d'); R(4, 42, 72, 35, '#3b2b21'); R(4, 42, 72, 1.5, '#1b1512'); R(4, 9, 72, 2, '#54402f');
+    // black-and-white prints on the wall
+    [[25, 38], [25, 29.5]].forEach(([dx, u], i) => { R(dx - 0.5, u + 0.5, 6, 7.5, '#17120f'); R(dx, u, 5, 6.5, '#ece7dc'); R(dx + 1 + i, u - 1, 2, 2, '#1c1a18'); R(dx + 2, u - 3, 1, 2.5, '#1c1a18'); R(dx + 0.5 + i * 2, u - 4.5, 2, 1, '#1c1a18'); });
+    // the wooden seats in three tiers, open boxes underneath, a finger hole in the lids
+    [[4, 13, 27], [4, 20, 19], [4, 27, 11]].forEach(([dx, u, ww]) => {
+      R(dx, u, ww, 7, PLY); R(dx, u, ww, 1, PLY3); R(dx, u - 6.5, ww, 0.5, PLY2); R(dx + ww - 0.5, u, 0.5, 7, PLY2);
+      for (let i = 1.5; i + 5 < ww; i += 6.5) { const hole = (i + u) % 2 > 0.8; R(dx + i, u - 1.5, 5, 4.5, hole ? '#3a2417' : '#bd8850'); if (hole) R(dx + i, u - 1.5, 5, 1, '#24160e'); else R(dx + i + 2, u - 4, 1, 1, '#3a2417'); }
+    });
+    [[11.5, 28.5, '#e9dcc0'], [18.5, 21.5, '#35343a'], [24, 14.5, '#e9dcc0'], [4, 14.5, '#35343a']].forEach(([dx, u, c]) => { R(dx, u, 4, 1.5, c); R(dx + 0.5, u + 0.5, 3, 0.5, c); });
+    // the bottle wall: a white wire grid lit from below, red and pale caps looking out
+    R(33, 41, 36, 18.5, '#17110f'); R(34, 40, 34, 16, '#191813');
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 17; c++) {
+      const v = k.rand(); R(34.5 + c * 2, 39.5 - r * 2, 1.5, 1.5, r > 4 ? '#3a3624' : '#25231b');
+      if (v < 0.9) R(35 + c * 2, 39.5 - r * 2, 1, 1, v < 0.3 ? '#d8323a' : v < 0.42 ? '#efe3cf' : v < 0.6 ? '#55703f' : '#0c0f0b');
+    }
+    for (let c = 0; c <= 17; c++) R(34 + c * 2, 40, 0.5, 16.5, c % 5 === 4 ? '#8d8468' : '#cfc39a'); for (let r = 0; r <= 8; r++) R(34, 40 - r * 2, 34.5, 0.5, r > 5 ? '#fff3c4' : r > 2 ? '#dccf9f' : '#a89d78');
+    // spirits on the ledge, open bottles with neck tags in the cabinet below
+    R(33, 23.5, 36, 1.5, '#352a44'); [['#3f8a55', 3], ['#e0a040', 2.5], ['#dfe8ea', 3.5], ['#a8622a', 3], ['#dfe8ea', 2.5], ['#e8b04a', 3.5], ['#6f3a1e', 3], ['#cfd8c8', 2.5]].forEach(([c, hh], i) => { R(41 + i * 2.5, 23.5 + hh, 1.5, hh, c); R(41.5 + i * 2.5, 24.5 + hh, 0.5, 1, c); R(41 + i * 2.5, 24.5, 1.5, 0.5, '#fff6dc'); });
+    R(33, 22, 36, 4.5, '#5a4a2c'); for (let i = 0; i < 17; i++) { const dx = 34 + i * 2; R(dx, 20.5, 1.5, 3, '#131a12'); R(dx + 0.5, 21.5, 0.5, 1.5, ['#d8323a', '#efe3cf', '#131a12'][i % 3]); R(dx, 19.5, 1.5, 1, i % 4 ? '#e6dcc4' : '#9fb4c8'); }
+    // the sleeping-cabin seat at the end, another one underneath
+    R(69, 41, 7, 18, PLY2); R(70, 40, 6, 7.5, '#d9c39a'); R(70, 32, 6, 8, '#a98d63'); R(70, 26.5, 6, 2.5, '#5f646c'); R(70.5, 27, 5, 0.5, '#8a9098'); R(70, 32.5, 6, 0.5, '#3f2a1b'); R(69, 23, 7, 14, PLY2); R(70, 22, 6, 6, '#3a2417'); R(70, 18, 6, 2, '#e9dcc0'); R(70.5, 18.5, 5, 0.5, '#fff6dc'); R(70, 15, 6, 5.5, '#bd8850'); R(72.5, 13, 1, 1, '#3a2417');
+    // two black pendant lamps
+    [40, 59].forEach((dx) => { R(dx + 1, 42, 0.5, 2, '#0c0b0a'); R(dx, 40, 3, 4.5, '#0c0b0a'); R(dx + 0.5, 35.5, 2, 0.5, '#fff8dc'); k.g.globalAlpha = 0.13; for (let i = 0; i < 7; i++) R(dx - i * 0.5, 35 - i * 2, 3 + i, 2, '#ffe9a6'); k.g.globalAlpha = 1; });
+    // window bar, sill, stone base
+    R(31.5, 42, 1, 35, '#171614'); R(2, 6.5, 76, 1.5, '#4a4741'); R(0, 5, 98, 5, '#34322e'); for (let i = 8; i < 98; i += 14) R(i, 5, 0.5, 5, '#242321');
+    // glass door, house number, brass handle, opening hours
+    R(81, 43, 13, 43, '#0f0e0d'); R(82, 42, 11, 6, '#3b2b21'); k.sign('61', 41.3, { size: 4, color: '#efe3cf', dx: 82.4 }); R(82, 35, 11, 35, '#1c1b19'); R(83.5, 33, 8, 26, '#d99b52'); R(83.5, 33, 8, 7, '#f2c57c'); R(83.5, 16, 8, 9, '#8a5c34'); R(86, 24, 3, 8, '#5a3a24');
+    R(84.5, 29, 3, 4, '#efe3cf'); [28, 27, 26].forEach((u) => R(85, u, 2, 0.5, '#6b6257')); R(91.7, 19, 0.8, 5, PAL.gold); R(80, 1.5, 15, 1.5, '#6f6a62');
+    R(78.5, 38, 1.5, 3, '#0c0b0a'); R(78.5, 35, 1.5, 0.5, '#fff8dc');
+  }, anim(g, x, gy, t) {
+    const R = (dx, u, w, h, c) => { g.fillStyle = c; g.fillRect(x + dx, gy - u, w, h); };
+    const glass = (dx, u, wine) => { R(dx, u, 2, 2, '#f4efe6'); R(dx, u - 0.8, 2, 1.2, wine); R(dx + 0.75, u - 2, 0.5, 1.2, '#f4efe6'); R(dx + 0.25, u - 3, 1.5, 0.5, '#f4efe6'); };
+    // up on the tiers with a glass, a sip now and then
+    [[5.5, 28, '#7a2f3f', '#2a1d16', '#8e1730', 0], [13, 21, '#2f4a5c', '#d9b25e', '#e8913a', 1.7], [20.5, 14, '#d8cdb8', '#8a3a24', '#f0d98a', 3.1]].forEach(([dx, s, top, hair, wine, ph], i) => {
+      const nod = Math.round(Math.sin(t * 2.4 + ph)) * 0.5, sip = (t * 0.4 + ph) % 2.4 < 0.4;
+      R(dx, s + 5, 4.5, 5, top); R(dx + 3.5, s + 1.5, 3, 1.5, '#23222a'); R(dx + 5.5, s + 1.5, 1.5, 4, '#23222a');
+      R(dx + 0.5, s + 9 + nod, 4, 4, '#f0bf9a'); R(dx + 0.5, s + 9.8 + nod, 4, 1.5, hair); R(dx, s + 9.3 + nod, 1.2, i === 1 ? 2 : 4.5, hair); R(dx + 3.4, s + 7.4 + nod, 0.5, 0.5, INK);
+      R(dx + 3, s + (sip ? 5.5 : 4), 3, 1, top); R(dx + (sip ? 4.5 : 5.5), s + (sip ? 6 : 4), 1.5, 1, '#f0bf9a'); glass(dx + (sip ? 4.5 : 5.5), s + (sip ? 9 : 7), wine);
+    });
+    // caps in the bottle wall catching the light
+    for (let i = 0; i < 6; i++) { const q = Math.floor(t * 1.5 + i * 0.6), c = (q * 7 + i * 5) % 17, r = (q * 3 + i * 2) % 8; g.globalAlpha = Math.abs(Math.sin((t * 1.5 + i * 0.6) * Math.PI)) * 0.85; R(35 + c * 2, 39.5 - r * 2, 0.5, 0.5, '#ffffff'); } g.globalAlpha = 1;
+    // the bartender walks the bar and pours
+    const w = Math.sin(t * 0.5), bx = 50 + w * 8, pour = Math.abs(w) > 0.8, side = w > 0 ? 1 : -1;
+    R(bx, 24.5, 5, 7, '#17161a'); R(bx + 1, 22.5, 3, 5, '#6b5a48'); R(bx + 0.5, 28.5, 4, 4, '#f0bf9a'); R(bx + 0.5, 29.3, 4, 1.4, '#3a2418'); R(bx + 0.5, 25.8, 4, 1.2, '#3a2418');
+    if (pour) { const hx = side > 0 ? bx + 5 : bx - 3; R(hx, 25, 3, 1.5, '#1f3a26'); R(side > 0 ? hx + 3 : hx - 1, 24.6, 1, 0.7, '#d8323a'); R(side > 0 ? hx + 3.5 : hx - 1, 24, 0.5, 3.5, '#8e1730'); } else R(bx + (side > 0 ? 5 : -1), 23.5, 1, 3, '#f0bf9a');
+    // the bar in front: dark top, light strip underneath, plywood glowing from the top down, small round hooks
+    R(35.5, 19, 36, 1.5, '#5c3632'); R(35.5, 19, 36, 0.5, '#8a5650');
+    [['#fff4c8', 1.5], ['#fbdc96', 1.5], ['#edbd72', 2], ['#d6a05a', 2], ['#b98348', 2]].reduce((u, [c, hh]) => { R(37, u, 33, hh, c); return u - hh; }, 17.5);
+    R(70, 17.5, 1, 9, '#8a5c34'); for (let i = 0; i < 4; i++) R(41 + i * 8.5, 14.5, 1, 1, '#7a4f2c');
+    glass(38.5, 22, '#8e1730'); glass(66, 22, '#e8913a'); if (pour) glass(side > 0 ? 62 : 38.5, 22, '#8e1730');
+    // black woven stools on metal frames, two of them taken
+    [40, 48.5, 57, 65].forEach((dx, i) => {
+      R(dx, 13, 5, 1, '#15130f'); for (let j = 0; j < 5; j += 1) R(dx + j, 13, 0.5, 0.5, '#4a4640'); R(dx, 12, 0.5, 4.5, '#6d675e'); R(dx + 4.5, 12, 0.5, 4.5, '#6d675e'); R(dx, 9.5, 5, 0.5, '#6d675e');
+      if (i === 0 || i === 1) { const lean = Math.sin(t * 1.8 + i * 2.5) * 0.5; R(dx + lean, 18, 5, 5.5, i ? '#3f6b52' : '#c9a24a'); R(dx + 0.5 + lean, 22, 4, 4, i ? '#e6cf90' : '#2a1d16'); if (i) R(dx + lean, 21, 5, 4.5, '#e6cf90'); }
+      else { R(dx, 16.5, 5, 2, '#15130f'); R(dx, 16.5, 0.5, 3.5, '#6d675e'); R(dx + 4.5, 16.5, 0.5, 3.5, '#6d675e'); }
+    });
+    // the terrace: bistro tables with a candle, red wine and a late negroni, blankets over the chairs
+    [[9, '#a8453a'], [46, '#5f7a6a']].forEach(([dx, rug], i) => {
+      R(dx, 8, 10, 1, '#1a1917'); R(dx + 4.5, 7, 1, 6.5, '#1a1917'); R(dx + 2.5, 0.8, 5, 0.8, '#1a1917');
+      [[dx - 5, 0], [dx + 11, 3]].forEach(([cx, back]) => { R(cx, 5.5, 4, 1, '#3a2a1c'); R(cx + back, 10, 1, 10, '#1a1917'); R(cx + 3 - back, 5, 1, 5, '#1a1917'); }); R(dx - 5.5, 10.5, 2, 6, rug); R(dx - 5.5, 7.5, 2, 0.5, '#efe3cf'); R(dx - 5.5, 6, 2, 0.5, '#efe3cf');
+      const f = Math.sin(t * 9 + i * 2) > 0 ? 0.5 : 0; R(dx + 4.5, 9.5, 1, 1.5, '#efe3cf'); R(dx + 4.5, 10.5 + f, 1, 1 + f, '#ffb84a');
+      if (i) { R(dx + 1, 10.5, 2.5, 2.5, '#f4efe6'); R(dx + 1, 10, 2.5, 1.8, '#d8402a'); R(dx + 1.5, 10, 1, 1, '#ffd9b0'); R(dx + 3, 11.5, 1, 1, '#ff9a3c'); } else glass(dx + 1, 11, '#8e1730'); glass(dx + 7, 11, i ? '#f0d98a' : '#8e1730');
+    });
+    // the playlist drifting out of the door
+    [0, 1, 2].forEach((i) => { const u = (t * 0.35 + i / 3) % 1, nx = 85 + i * 2 + Math.sin(u * 6 + i) * 2, nu = 44 + u * 14; g.globalAlpha = Math.sin(u * Math.PI); R(nx, nu, 1.5, 1.2, '#ffe9a6'); R(nx + 1.2, nu + 2.8, 0.5, 3, '#ffe9a6'); if (i % 2) R(nx + 1.2, nu + 2.8, 1.5, 0.6, '#ffe9a6'); });
+    g.globalAlpha = 1;
+  } },
   { id: 'julebryg', w: 86, draw(k) { // a random dodgy bar next to Kødbyen (the Meatpacking District), all blue for J-Dag
     const BLUE = '#0b3fa8', BLUE2 = '#2a62d8';
     // Kødbyen: white tiles, the red sign, roller doors
